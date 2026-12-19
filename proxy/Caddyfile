@@ -1,0 +1,35 @@
+{
+	admin off
+	# The root certificate is installed on devices by hand, not inside this container.
+	skip_install_trust
+}
+
+https://{$APP_HOST} {
+	tls internal
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Only our own realm is public. The admin console, the master realm and
+	# anything else under /auth get a 404.
+	@login path /auth/realms/game-tracker/* /auth/resources/*
+	handle @login {
+		reverse_proxy keycloak:8080
+	}
+	handle /auth* {
+		respond 404
+	}
+
+	# Placeholder until step 3.
+	handle /api/* {
+		respond "The API isn't built yet." 503
+	}
+
+	# Placeholder until step 4.
+	handle {
+		respond "Game Tracker: HTTPS is working. The app isn't built yet."
+	}
+}

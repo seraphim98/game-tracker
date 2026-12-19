@@ -1,0 +1,14 @@
+{
+  "name": "Game Tracker",
+  "dockerComposeFile": ["../compose.yaml", "compose.yaml"],
+  "service": "dev",
+  "workspaceFolder": "/workspaces/game-tracker",
+  "remoteUser": "dev",
+  // Leave the app running when VS Code closes.
+  "shutdownAction": "none",
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code", "golang.go", "dbaeumer.vscode-eslint"]
+    }
+  }
+}

@@ -1,0 +1,94 @@
+name: game-tracker
+
+services:
+  # HTTPS, and the only way in from the network.
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      APP_HOST: ${APP_HOST:?set it in .env}
+    ports:
+      # This PC only, unless LISTEN_ADDRESS in .env opens it to the WiFi.
+      - "${LISTEN_ADDRESS:-127.0.0.1}:80:80"
+      - "${LISTEN_ADDRESS:-127.0.0.1}:443:443"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Holds the private key of the local certificate authority.
+      - caddy-data:/data
+    networks: [edge]
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      APP_HOST: ${APP_HOST:?set it in .env}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?set it in .env}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set it in .env}
+      KC_HTTP_RELATIVE_PATH: /auth
+      # Plain HTTP is only used inside Docker and on localhost. Caddy adds HTTPS.
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      # Keycloak takes its address from the request, so the admin console can work on
+      # localhost. Caddy only answers to APP_HOST, which fixes the address for everyone else.
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      # Admin console, from this PC only: http://localhost:8081/auth/admin
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+    networks: [edge, data]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl, so bash makes the request itself.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /auth/health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          read -r status <&3 && [[ "$$status" == *" 200 "* ]]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?set it in .env}
+      GAMES_DB_PASSWORD: ${GAMES_DB_PASSWORD:?set it in .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+      # Only runs when the database volume is empty.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks: [data]
+    healthcheck:
+      # -h checks the real server, not the temporary one used during first-time setup.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+networks:
+  edge:
+  # No route to the internet or the home network.
+  data:
+    internal: true
+
+volumes:
+  caddy-data:
+  db-data:

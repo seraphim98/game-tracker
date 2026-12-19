@@ -1,0 +1,20 @@
+# Adds the development container to the main Compose file.
+# Never mount the Docker socket here: it would give this container control of the whole PC.
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: .devcontainer/Dockerfile
+    command: sleep infinity
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - .:/workspaces/game-tracker
+      - dev-claude:/home/dev/.claude
+      - dev-go:/home/dev/go
+    networks: [edge, data]
+
+volumes:
+  dev-claude:
+  dev-go:
