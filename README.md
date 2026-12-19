@@ -2,7 +2,7 @@
 
 A web app for recording the games I've played, with when I started and finished each one. It replaces a list kept in a note.
 
-**Status: step 1 of 5 in progress.** HTTPS, Keycloak login and the devcontainer work on this PC. Logging in from a phone is still to be checked. The API and front end aren't built yet.
+**Status: step 2 of 5.** HTTPS, Keycloak login and the devcontainer work on this PC, though logging in from a phone is still to be checked. The API checks tokens but doesn't store games yet. The front end isn't built.
 
 ## Goals
 
@@ -67,7 +67,7 @@ sequenceDiagram
 - Tokens are held in memory only, never in `localStorage`. Reloading the page gets new ones through the existing Keycloak session.
 - Access tokens are short-lived.
 
-On every request, the API checks the access token's signature (against Keycloak's public keys), issuer, audience and expiry. It does not accept ID tokens.
+On every request, the API checks the access token's signature (against Keycloak's public keys), issuer, audience and expiry. It does not accept ID tokens. The code is in `backend/internal/auth`.
 
 ## Authorisation: what are you allowed to do?
 
@@ -154,9 +154,20 @@ Run these from Windows, in the project folder.
 4. Trust it on this PC: `certutil -user -addstore Root certs\game-tracker-root.crt`
 5. Create a user at <http://localhost:8081/auth/admin>. Log in as `admin` with `KEYCLOAK_ADMIN_PASSWORD` from `.env`, switch to the `game-tracker` realm, and add the user and their password there.
 
-To develop, run **Dev Containers: Reopen in Container** in VS Code.
+To develop, run **Dev Containers: Reopen in Container** in VS Code. Run the API's tests there, from `backend`, with `go test ./...`.
+
+After changing the API or the Caddyfile, run `docker compose up -d --build --wait` and then `docker compose restart proxy` from Windows.
 
 `keycloak/realm.json` and `db/init` are only read when the database is empty. Later changes to them don't affect an existing setup.
+
+### Reading the logs
+
+The API's logs are saved in `logs/api.log`, one JSON object per line. Each request has an `id`, which is also in the response's `X-Request-Id` header. From Windows, in the project folder:
+
+- Follow them live: `Get-Content logs\api.log -Wait -Tail 20`
+- Show only problems: `Get-Content logs\api.log | ConvertFrom-Json | Where-Object level -ne INFO | Format-List time, level, msg, id, user`
+
+For the other containers, use `docker compose logs -f keycloak` (or `proxy`, or `db`). Those are lost when the container is replaced.
 
 ### Opening the app to the WiFi
 

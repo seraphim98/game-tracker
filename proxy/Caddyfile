@@ -23,9 +23,11 @@ https://{$APP_HOST} {
 		respond 404
 	}
 
-	# Placeholder until step 3.
 	handle /api/* {
-		respond "The API isn't built yet." 503
+		reverse_proxy backend:8080 {
+			# The API makes its own request IDs. Don't let callers choose them.
+			header_up -X-Request-Id
+		}
 	}
 
 	# Placeholder until step 4.

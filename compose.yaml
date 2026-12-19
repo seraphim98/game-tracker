@@ -19,6 +19,28 @@ services:
     depends_on:
       keycloak:
         condition: service_healthy
+      backend:
+        condition: service_started
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      # Must match the address people log in at, as that is what Keycloak puts in tokens.
+      OIDC_ISSUER: https://${APP_HOST:?set it in .env}/auth/realms/game-tracker
+      # Fetched directly from Keycloak, inside Docker.
+      OIDC_KEYS_URL: http://keycloak:8080/auth/realms/game-tracker/protocol/openid-connect/certs
+      OIDC_AUDIENCE: game-tracker-api
+      LOG_FILE: /logs/api.log
+    volumes:
+      # Kept on the PC, because Docker deletes a container's own logs when it is replaced.
+      - ./logs:/logs
+    # The same user ID as the devcontainer, so logs can be read from there.
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [edge]
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.3
