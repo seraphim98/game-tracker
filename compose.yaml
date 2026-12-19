@@ -46,6 +46,8 @@ services:
     image: quay.io/keycloak/keycloak:26.8.3
     restart: unless-stopped
     command: ["start", "--import-realm"]
+    # Java sizes itself from the memory it can see, which is all of Docker's without a limit.
+    mem_limit: 1536m
     environment:
       APP_HOST: ${APP_HOST:?set it in .env}
       KC_DB: postgres

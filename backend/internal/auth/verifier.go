@@ -40,9 +40,11 @@ func (v *Verifier) Verify(ctx context.Context, rawToken string) (User, error) {
 	if err := token.Claims(&claims); err != nil {
 		return User{}, fmt.Errorf("read claims: %w", err)
 	}
+
 	if claims.Type != accessTokenType {
 		return User{}, fmt.Errorf("not an access token: typ is %q", claims.Type)
 	}
+
 	if token.Subject == "" {
 		return User{}, errors.New("token has no subject")
 	}

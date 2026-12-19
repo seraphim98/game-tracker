@@ -2,7 +2,7 @@
 
 A web app for recording the games I've played, with when I started and finished each one. It replaces a list kept in a note.
 
-**Status: step 2 of 5.** HTTPS, Keycloak login and the devcontainer work on this PC, though logging in from a phone is still to be checked. The API checks tokens but doesn't store games yet. The front end isn't built.
+**Status: step 2 of 5 is finished.** HTTPS, Keycloak login and the devcontainer work on this PC, though logging in from a phone is still to be checked. The API runs behind Caddy and checks tokens, but doesn't store games yet. The front end isn't built.
 
 ## Goals
 
@@ -29,7 +29,7 @@ A web app for recording the games I've played, with when I started and finished 
 | `keycloak` | Keycloak | Identity server: login pages, passwords, tokens |
 | `proxy` | Caddy | HTTPS, and the only way in from the network |
 
-Docker Compose runs everything. Caddy serves it all from `https://jamies-desktop.broadband`, a name the home router already provides:
+Docker Compose runs everything. Caddy serves it all from the address set as `APP_HOST` in `.env`, such as `https://your-pc.broadband`. This is a name the home router already provides:
 
 | Path | Goes to |
 |---|---|
@@ -160,6 +160,8 @@ After changing the API or the Caddyfile, run `docker compose up -d --build --wai
 
 `keycloak/realm.json` and `db/init` are only read when the database is empty. Later changes to them don't affect an existing setup.
 
+`realm.json` includes Keycloak's built-in `account` and `account-console` clients because it defines its own client scopes. Without them, Keycloak creates those clients with no scopes, and the account page returns 403.
+
 ### Reading the logs
 
 The API's logs are saved in `logs/api.log`, one JSON object per line. Each request has an `id`, which is also in the response's `X-Request-Id` header. From Windows, in the project folder:
@@ -183,7 +185,7 @@ The app's address points to the PC's WiFi address, so this is also needed to use
 2. Turn off the broad rule for Docker, which allows connections on public networks: `Disable-NetFirewallRule -DisplayName "com.docker.backend.exe"`
 3. Set `LISTEN_ADDRESS=0.0.0.0` in `.env` and run `docker compose up -d --wait`.
 4. Install `certs/game-tracker-root.crt` on each device.
-5. On the device, log in at <https://jamies-desktop.broadband/auth/realms/game-tracker/account>.
+5. On the device, log in at `https://your-pc.broadband/auth/realms/game-tracker/account`, using your `APP_HOST`.
 
 To close it again, set `LISTEN_ADDRESS=127.0.0.1` and run `docker compose up -d --wait` again. Never forward these ports on the router.
 

@@ -30,10 +30,12 @@ func run() error {
 	if err != nil {
 		return err
 	}
+
 	logger, err := logging.New(os.Stdout, os.Getenv("LOG_FILE"))
 	if err != nil {
 		return err
 	}
+
 	slog.SetDefault(logger)
 	listener, err := net.Listen("tcp", address)
 	if err != nil {
