@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Taste sidebar library</title>
+<meta name="viewport" content="width=device-width">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Anton&family=Cinzel:wght@700&family=Luckiest+Guy&display=swap">
+<style>
+body{margin:0;background:#F5F2E8}
+a{color:#353738}a:hover{color:#4c7330}
+:focus-visible{outline:3px solid #BE6E46;outline-offset:3px}
+main :focus-visible{outline-color:#E6B65E}
+</style>
+</helmet>
+<div style="font-family: Archivo, system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: #353738; background: #F5F2E8; ; display: flex; flex-wrap: wrap; min-height: 100vh">
+<aside style="flex: 1 1 300px; box-sizing: border-box; padding: 28px 28px 36px; background: #F5F2E8; display: flex; flex-direction: column; gap: 26px">
+<a href="library.html" style="display: flex; align-items: center; gap: 10px; color: #353738; text-decoration: none; font-size: 21px; font-weight: 800; font-stretch: 118%; letter-spacing: -.01em"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"></rect><path d="M8 10v4M6 12h4M15 13h.01M18 11h.01"></path></svg>Game Tracker</a>
+<nav style="display: flex; gap: 8px"><a href="library.html" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 8px; text-decoration: none; font-weight: 700; background: #353738; color: #F5F2E8">My games</a><a href="stats.html" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 8px; text-decoration: none; font-weight: 700; background: #e6e1d1; color: #353738">Stats</a></nav><label for="c-search" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #c9c5b6; border-radius: 8px; color: #5d5f5c"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg><input id="c-search" aria-label="Search your games" placeholder="Search your games" value="{{ q }}" onChange="{{ setQ }}" style="flex: 1; min-width: 0; border: 0; outline-offset: 6px; background: transparent; color: #353738; font: inherit; font-size: 16px"></label>
+<section><h2 style="margin: 0 0 8px; font-size: 18px; font-weight: 800; font-stretch: 118%; letter-spacing: -.01em">Filter by genre</h2><sc-for list="{{ genre }}" as="b" hint-placeholder-count="8"><button onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="display: block; width: 100%; min-height: 48px; padding: 5px 0; border: 0; background: transparent; color: #353738; font: inherit; text-align: left; cursor: pointer"><span style="display: flex; justify-content: space-between; font-weight: {{ b.weight }}"><span>{{ b.k }}</span><span>{{ b.v }}</span></span><span style="display: block; height: 9px; margin-top: 4px; width: {{ b.w }}; border-radius: 0 4px 4px 0; background: {{ b.fill }}"></span></button></sc-for></section>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px"><label for="c-status" style="display: flex; align-items: center; gap: 8px; font-size: 15px; color: #5d5f5c">Status<select id="c-status" style="min-height: 44px; padding: 0 10px; border: 1px solid #c9c5b6; border-radius: 8px; background: transparent; color: #353738; font: inherit; font-size: 16px"><option>Any</option><option>Playing</option><option>Finished</option></select></label><label for="c-sort" style="display: flex; align-items: center; gap: 8px; font-size: 15px; color: #5d5f5c">Sort<select id="c-sort" style="min-height: 44px; padding: 0 10px; border: 1px solid #c9c5b6; border-radius: 8px; background: transparent; color: #353738; font: inherit; font-size: 16px"><option>Newest first</option><option>Longest first</option><option>A to Z</option></select></label></div>
+<section><h2 style="margin: 0 0 8px; font-size: 18px; font-weight: 800; font-stretch: 118%; letter-spacing: -.01em">Other years</h2><div style="display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #d6d2c3"><span>2025</span><span>20</span></div><div style="display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #d6d2c3"><span>2024 and earlier</span><span>47</span></div></section><p style="margin: 0; font-size: 14px; color: #5d5f5c">Hours, dates and platforms are sample data. Covers are stand-ins for the real box art.</p></aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 34px clamp(20px, 3.5vw, 48px) 56px; background: #353738; color: #F5F2E8">
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 34px"><div><h1 style="margin: 0; font-size: 88px; line-height: .9; font-weight: 800; font-stretch: 118%; letter-spacing: -.01em">2026</h1><p style="margin: 12px 0 0; color: #d5d3c8">{{ summary }}</p></div><button style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: #7FAE5B; color: #1f2121; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Add game</button></div>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 40px 0">No games match. Clear the search or choose another genre.</p></sc-if><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(max(140px, 20%), 1fr)); gap: 38px 28px"><sc-for list="{{ list }}" as="g" hint-placeholder-count="20"><article style="min-width: 0; display: flex; flex-direction: column; gap: 14px"><div role="img" aria-label="{{g.n}} cover" title="{{g.n}}" style="width: 100%; aspect-ratio: 3 / 4; box-sizing: border-box; padding: 5%; container-type: inline-size; overflow: hidden; border-radius: 3px; display: flex; flex-direction: column; justify-content: {{g.pos}}; background: {{g.bg}}; box-shadow: 0 8px 18px rgba(0,0,0,.3)"><span aria-hidden="true" style="font-family: {{g.font}}; font-size: 15cqw; line-height: 1.05; text-align: center; text-transform: uppercase; color: {{g.color}}">{{g.short}}</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><h3 style="margin: 0; font-size: 18px; line-height: 1.2; font-weight: 700">{{ g.n }}</h3><span style="font-size: 15px; color: #c9c7bc">{{ g.facts }}</span><sc-if value="{{ g.playing }}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 9px; border-radius: 5px; background: #E6B65E; color: #242525; font-size: 13px; line-height: 1.5">Playing now</span></sc-if><sc-if value="{{ g.done }}" hint-placeholder-val="{{ true }}"><span style="font-size: 15px; color: #c9c7bc">Finished {{ g.when }}</span></sc-if></div></article></sc-for></div></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":2000}}'>
+class Component extends DCLogic {
+  state = { q: '', genre: 'All' };
+
+  games() {
+    const r = (n, short, genre, plat, hrs, when, season, bg, color, font, pos) => ({ n, short, genre, plat, hrs, when, season, bg, color, font, pos });
+    const A = 'Anton, Impact, sans-serif', C = 'Cinzel, Georgia, serif', L = '"Luckiest Guy", Impact, sans-serif';
+    const T = 'flex-start', B = 'flex-end';
+    return [
+      r("Fire Emblem: Fortune's Weave", "Fortune's Weave", 'Strategy', 'Switch 2', 34, 'Playing', 'Playing now', 'conic-gradient(from 200deg at 50% 42%, #7b3fa0, #f3d9ff 12%, #b23a6e 25%, #ffe9b8 38%, #5b3c9b 52%, #efc3df 66%, #8d2f63 80%, #7b3fa0)', '#fff', C, B),
+      r('The Legend of Zelda: Ocarina of Time', 'Ocarina of Time', 'Action adventure', 'Switch 2', 12, 'Playing', 'Playing now', 'radial-gradient(ellipse 12% 46% at 50% 62%, #e9fbff 0 60%, transparent 62%), radial-gradient(circle at 50% 30%, #bfeee0, transparent 45%), linear-gradient(#2c7f86, #16443a)', '#ffe27a', C, T),
+      r('Abiotic Factor', 'Abiotic Factor', 'Survival', 'PC', 41, 'Playing', 'Playing now', 'radial-gradient(ellipse 60% 22% at 50% 82%, #ff5a5a, transparent 70%), linear-gradient(115deg, transparent 46%, #ff8b86 47% 52%, transparent 53%) 0 100%/100% 76% no-repeat, linear-gradient(#5c1526, #b92a3c 60%, #2a0d18)', '#5ff0d0', A, T),
+      r("Control, I'm Not Coming Back", "I'm Not Coming Back", 'Adventure', 'PC', 3, 'Playing', 'Playing now', 'radial-gradient(ellipse 30% 20% at 52% 60%, #f4f4f4 0 55%, #8d8d8d 57% 62%, transparent 64%), linear-gradient(80deg, transparent 49%, #777 50% 51%, transparent 52%), linear-gradient(#050505, #050505)', '#fff', A, T),
+      r('Warhammer 40,000: Space Marine II', 'Space Marine II', 'Shooter', 'PC', 14, '22 Nov', 'Autumn', 'radial-gradient(circle at 50% 46%, #f0c14b 0 9%, transparent 10%), radial-gradient(ellipse 42% 44% at 50% 72%, #2763c9 0 70%, #12336f 72% 80%, transparent 82%), linear-gradient(#c9ced6, #596575)', '#14213d', C, T),
+      r('Star Fox', 'Star Fox', 'Shooter', 'Switch 2', 9, '8 Nov', 'Autumn', 'conic-gradient(from 150deg at 50% 34%, #fff 0 8%, #d84a1b 8% 16%, transparent 16%), linear-gradient(160deg, #ffb347, #f0531c 60%, #7d1d12)', '#5a1712', A, T),
+      r("Assassin's Creed Black Flag Resynced", 'Black Flag', 'Action adventure', 'PS5', 38, '19 Oct', 'Autumn', 'conic-gradient(from 160deg at 50% 34%, #26313c 0 11%, transparent 11%), linear-gradient(transparent 76%, #1f6f86 77%), linear-gradient(#a8dcf0, #e8f4f2)', '#1c2730', C, T),
+      r('Halo: Campaign Evolved', 'Halo', 'Shooter', 'PC', 11, '14 Sep', 'Autumn', 'radial-gradient(ellipse 24% 8% at 50% 40%, #f5b62e 0 80%, transparent 84%), radial-gradient(ellipse 34% 26% at 50% 42%, #4c6b4a 0 90%, transparent 93%), linear-gradient(#9fc3cf, #33564e)', '#fff', A, B),
+      r('The Legend of Zelda: Twilight Princess', 'Twilight Princess', 'Action adventure', 'GameCube', 41, '27 Aug', 'Summer', 'conic-gradient(from 150deg at 50% 48%, #2b2a2a 0 16%, transparent 16%), radial-gradient(circle at 50% 60%, #e8d79a, transparent 40%), linear-gradient(120deg, #a5a294, #45433d)', '#8d1512', C, T),
+      r('Mina the Hollower', 'Mina', 'Action adventure', 'PC', 22, '30 Jul', 'Summer', 'radial-gradient(circle at 50% 44%, #fff 0 13%, #d11f3f 14% 24%, transparent 25%), repeating-conic-gradient(from 0deg at 50% 44%, #47206b 0 10deg, #140a1f 10deg 20deg)', '#ff3554', L, B),
+      r('Lil Gator Game: In the Dark', 'In the Dark', 'Adventure', 'PC', 5, '21 Jun', 'Summer', 'radial-gradient(circle at 52% 58%, #fff 0 5%, #0c1430 6% 8%, transparent 9%), radial-gradient(ellipse 36% 34% at 50% 68%, #1e7f78 0 80%, transparent 83%), linear-gradient(#1a2560, #3b2b7a)', '#8be04e', L, T),
+      r('Lil Gator Game', 'Lil Gator Game', 'Adventure', 'PC', 7, '12 Jun', 'Summer', 'radial-gradient(ellipse 38% 34% at 48% 70%, #2fa46a 0 80%, transparent 83%), radial-gradient(circle at 80% 78%, #d9822b 0 16%, transparent 17%), linear-gradient(#ffe08a, #f7b26a)', '#1f8a4c', L, T),
+      r('Titanfall 2', 'Titanfall 2', 'Shooter', 'PC', 7, '24 May', 'Spring', 'linear-gradient(64deg, transparent 44%, #2d3a3f 45% 60%, transparent 61%) 0 100%/100% 76% no-repeat, linear-gradient(112deg, transparent 40%, #52656b 41% 52%, transparent 53%) 0 100%/100% 76% no-repeat, linear-gradient(#cfd9d6, #d99a55)', '#182226', A, T),
+      r('Pokémon FireRed Version', 'FireRed', 'RPG', 'Switch 2', 31, '9 May', 'Spring', 'radial-gradient(circle at 56% 60%, #ffcf4a 0 12%, #2f86a6 13% 20%, #f28a2e 21% 34%, transparent 35%), linear-gradient(#f4632f, #c9341f)', '#ffe04a', L, T),
+      r('Pokémon Pokopia', 'Pokopia', 'Simulation', 'Switch 2', 46, '18 Apr', 'Spring', 'radial-gradient(circle at 30% 70%, #4fb84a 0 14%, transparent 15%), radial-gradient(circle at 74% 80%, #f7d548 0 11%, transparent 12%), repeating-linear-gradient(0deg, #8fdc7a 0 12%, #aee88d 12% 24%)', '#c42f70', L, T),
+      r('Kabuto Park', 'Kabuto Park', 'RPG', 'PC', 5, '7 Mar', 'Spring', 'radial-gradient(circle at 34% 50%, #e2512f 0 9%, transparent 10%), radial-gradient(circle at 78% 74%, #fff 0 22%, transparent 23%), linear-gradient(#4da3d8 80%, #f2c945 81%)', '#5b2a17', L, T),
+      r('The Legend of Zelda: Breath of the Wild', 'Breath of the Wild', 'Action adventure', 'Switch 2', 78, '22 Feb', 'Winter', 'radial-gradient(ellipse 70% 24% at 20% 100%, #22383b 0 98%, transparent), radial-gradient(circle at 70% 34%, #fff3cf, transparent 40%), linear-gradient(#7fb4c4, #f0c98c 60%, #57807a)', '#22383b', C, T),
+      r('Outer Wilds', 'Outer Wilds', 'Adventure', 'PC', 24, '31 Jan', 'Winter', 'radial-gradient(circle at 50% 70%, #ffb054 0 5%, transparent 24%), radial-gradient(ellipse 90% 20% at 50% 102%, #07141c 0 98%, transparent), linear-gradient(#071f33, #145064)', '#f08a3c', A, T),
+      r('Firewatch', 'Firewatch', 'Adventure', 'PC', 5, '17 Jan', 'Winter', 'radial-gradient(circle at 50% 52%, #fff0a8 0 9%, transparent 10%), radial-gradient(ellipse 80% 26% at 10% 100%, #5a1712 0 98%, transparent), radial-gradient(ellipse 80% 32% at 90% 96%, #a52f1a 0 98%, transparent), linear-gradient(#ffb21f, #ee6a1c)', '#5a1712', A, T),
+      r('The Looker', 'The Looker', 'Puzzle', 'PC', 2, '3 Jan', 'Winter', 'linear-gradient(90deg, transparent 20%, #a9793d 21% 44%, transparent 45% 56%, #a9793d 57% 80%, transparent 81%) 0 78%/100% 16% no-repeat, linear-gradient(#2f7fd0 52%, #2c5a23 53%)', '#fff', C, T)
+    ];
+  }
+  sum(key, by) {
+    const m = {};
+    this.games().forEach((g) => { m[g[key]] = (m[g[key]] || 0) + (by ? g[by] : 1); });
+    return Object.entries(m).map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v);
+  }
+  lengths() {
+    const b = [['Under 10 hours', 0, 10], ['10 to 29 hours', 10, 30], ['30 to 49 hours', 30, 50], ['50 or more', 50, 1e9]];
+    return b.map(([k, lo, hi]) => ({ k, v: this.games().filter((g) => g.hrs >= lo && g.hrs < hi).length }));
+  }
+  bars(list, unit) {
+    const max = Math.max(...list.map((x) => x.v));
+    return list.map((x) => ({ ...x, w: (x.v / max * 100) + '%', label: x.v + unit }));
+  }
+  found() {
+    const s = this.state, q = s.q.trim().toLowerCase();
+    return this.games().filter((g) => (s.genre === 'All' || g.genre === s.genre) && (!q || g.n.toLowerCase().includes(q)))
+      .map((g) => ({ ...g, playing: g.when === 'Playing', done: g.when !== 'Playing', facts: g.plat + ', ' + g.hrs + ' hours' }));
+  }
+
+  renderVals() {
+    const setQ = (e) => this.setState({ q: e.target.value });
+    const list = this.found();
+    const cur = this.state.genre;
+    const genre = this.bars(this.sum('genre'), '').map((b) => ({ ...b, on: cur === b.k, weight: cur === b.k ? 700 : 400, fill: cur === 'All' || cur === b.k ? '#7FAE5B' : '#cfd6c0', pick: () => this.setState({ genre: cur === b.k ? 'All' : b.k }) }));
+    return { q: this.state.q, setQ, list, genre, empty: !list.length, summary: (cur === 'All' ? '' : cur + ': ') + list.length + (list.length === 1 ? ' game, ' : ' games, ') + list.reduce((a, g) => a + g.hrs, 0) + ' hours' };
+  }
+}
+</script>
+<!-- Preview only: fills in the {{placeholders}} above. Do not port this script. -->
+<script>
+class DCLogic{constructor(){this.props={}}setState(s){Object.assign(this.state,s);draw()}}
+const src=document.querySelector('[data-dc-script]').textContent,tpl=document.querySelector('x-dc');
+document.head.append(...tpl.querySelector('helmet').children);tpl.querySelector('helmet').remove();
+const nodes=[...tpl.childNodes],host=document.createElement('div');tpl.replaceWith(host);
+const K=new Function('DCLogic',src+';return Component')(DCLogic),c=new K();
+const get=(p,s)=>{p=p.trim();if(p==='true')return true;if(p==='false')return false;const v=p.split('.').reduce((a,k)=>a?.[k],s);if(v===undefined)console.error('HOLE '+p);return v};
+const fill=(t,s)=>{const m=t.match(/^\{\{([^}]+)\}\}$/);return m?get(m[1],s):t.replace(/\{\{([^}]+)\}\}/g,(_,p)=>get(p,s))};
+function R(n,s,o){if(n.nodeType===3){o.append(String(fill(n.data,s)));return}if(n.nodeType!==1)return;
+ if(n.localName==='sc-for'){get(n.getAttribute('list').slice(2,-2),s).forEach(x=>n.childNodes.forEach(k=>R(k,{...s,[n.getAttribute('as')]:x},o)));return}
+ if(n.localName==='sc-if'){if(fill(n.getAttribute('value'),s))n.childNodes.forEach(k=>R(k,s,o));return}
+ const e=n.cloneNode(false);for(const a of [...e.attributes]){const v=fill(a.value,s);if(/^on/.test(a.name)){e.removeAttribute(a.name);e[a.name==='onchange'?'oninput':a.name]=v}else e.setAttribute(a.name,v)}
+ n.childNodes.forEach(k=>R(k,s,e));o.append(e)}
+function draw(){host.replaceChildren();const s=c.renderVals();nodes.forEach(n=>R(n,s,host))}
+draw();
+</script>
+</body>
+</html>

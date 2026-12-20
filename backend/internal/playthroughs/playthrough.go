@@ -13,6 +13,8 @@ type Playthrough struct {
 	StartedOn   pgtype.Date `json:"startedOn"`
 	CompletedOn pgtype.Date `json:"completedOn"`
 	PlayedYear  pgtype.Int4 `json:"playedYear"`
+	Platform    pgtype.Text `json:"platform"`
+	Hours       pgtype.Int4 `json:"hours"`
 }
 
 func newPlaythrough(row queries.Playthrough, game queries.Game) Playthrough {
@@ -22,5 +24,7 @@ func newPlaythrough(row queries.Playthrough, game queries.Game) Playthrough {
 		StartedOn:   row.StartedOn,
 		CompletedOn: row.CompletedOn,
 		PlayedYear:  row.PlayedYear,
+		Platform:    row.Platform,
+		Hours:       row.Hours,
 	}
 }

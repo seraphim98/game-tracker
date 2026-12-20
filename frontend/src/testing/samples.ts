@@ -10,6 +10,8 @@ export const celeste: Game = {
   publisher: 'Maddy Makes Games',
   releaseYear: 2018,
   coverUrl: 'https://images.igdb.com/celeste.jpg',
+  genres: ['Platform', 'Indie'],
+  platforms: ['PC (Microsoft Windows)', 'Nintendo Switch'],
 };
 
 export const halo: CatalogueGame = {
@@ -19,7 +21,23 @@ export const halo: CatalogueGame = {
   publisher: 'Microsoft Game Studios',
   releaseYear: 2001,
   coverUrl: '',
+  genres: ['Shooter'],
+  platforms: ['Xbox'],
 };
+
+/** A playthrough with no dates, of a game with this name. */
+export function playthroughOf(name: string, changes: Partial<Playthrough> = {}, series: string | null = null): Playthrough {
+  return {
+    id: `playthrough-${name}`,
+    game: { ...celeste, id: `game-${name}`, name, series },
+    startedOn: null,
+    completedOn: null,
+    playedYear: null,
+    platform: null,
+    hours: null,
+    ...changes,
+  };
+}
 
 export const completedCeleste: Playthrough = {
   id: 'playthrough-1',
@@ -27,4 +45,6 @@ export const completedCeleste: Playthrough = {
   startedOn: '2024-01-05',
   completedOn: '2024-02-10',
   playedYear: null,
+  platform: null,
+  hours: null,
 };

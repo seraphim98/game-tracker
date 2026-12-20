@@ -17,6 +17,8 @@ type playthrough struct {
 	StartedOn   *string
 	CompletedOn *string
 	PlayedYear  *int
+	Platform    *string
+	Hours       *int
 }
 
 func playing(gameID string) string {
@@ -178,6 +180,22 @@ func TestYearCanReplaceDatesAndBack(t *testing.T) {
 	}
 }
 
+func TestPlatformAndHoursCanBeSavedAndCleared(t *testing.T) {
+	server := apitest.Start(t)
+	alice, halo := server.LogIn(t, "alice"), apitest.AddGame(t, server.LogInAdmin(t), "Halo")
+	path := add(t, alice, `{"gameId":"`+halo+`","platform":"Xbox","hours":12}`)
+
+	got := apitest.Decode[playthrough](t, alice(http.MethodGet, path, ""), http.StatusOK)
+	if got.Platform == nil || *got.Platform != "Xbox" || got.Hours == nil || *got.Hours != 12 {
+		t.Errorf("saved playthrough is %+v", got)
+	}
+
+	got = apitest.Decode[playthrough](t, alice(http.MethodPut, path, `{"gameId":"`+halo+`"}`), http.StatusOK)
+	if got.Platform != nil || got.Hours != nil {
+		t.Errorf("cleared playthrough is %+v", got)
+	}
+}
+
 func TestReplaysAreSeparatePlaythroughs(t *testing.T) {
 	server := apitest.Start(t)
 	alice, halo := server.LogIn(t, "alice"), apitest.AddGame(t, server.LogInAdmin(t), "Halo")
@@ -213,6 +231,12 @@ func TestInvalidPlaythroughsAreRejected(t *testing.T) {
 		withDates(`"playedYear":2101`),
 		withDates(`"playedYear":2019.5`),
 		withDates(`"playedYear":"2019"`),
+		withDates(`"hours":0`),
+		withDates(`"hours":10001`),
+		withDates(`"hours":1.5`),
+		withDates(`"platform":" "`),
+		withDates(`"platform":"a\u0000b"`),
+		withDates(`"platform":"` + strings.Repeat("a", 201) + `"`),
 	} {
 		for method, target := range map[string]string{http.MethodPost: "/api/playthroughs", http.MethodPut: path} {
 			if w := alice(method, target, body); w.Code != http.StatusBadRequest {
@@ -235,6 +259,8 @@ func TestPartialDatesAreAccepted(t *testing.T) {
 		`"startedOn":null`,
 		`"playedYear":1950`,
 		`"playedYear":2100`,
+		`"hours":1`,
+		`"hours":10000`,
 	} {
 		add(t, alice, `{"gameId":"`+halo+`",`+dates+`}`)
 	}

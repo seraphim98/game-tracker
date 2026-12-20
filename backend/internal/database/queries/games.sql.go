@@ -12,10 +12,10 @@ import (
 )
 
 const addIGDBGame = `-- name: AddIGDBGame :one
-INSERT INTO games (igdb_id, name, series, publisher, release_year, cover_url)
-VALUES ($6::bigint, $1, $2, $3, $4, $5)
+INSERT INTO games (igdb_id, name, series, publisher, release_year, cover_url, genres, platforms)
+VALUES ($8::bigint, $1, $2, $3, $4, $5, $6, $7)
 ON CONFLICT (igdb_id) DO UPDATE SET igdb_id = excluded.igdb_id
-RETURNING id, name, series, publisher, igdb_id, release_year, cover_url
+RETURNING id, name, series, publisher, igdb_id, release_year, cover_url, genres, platforms
 `
 
 type AddIGDBGameParams struct {
@@ -24,6 +24,8 @@ type AddIGDBGameParams struct {
 	Publisher   pgtype.Text
 	ReleaseYear pgtype.Int4
 	CoverUrl    pgtype.Text
+	Genres      []string
+	Platforms   []string
 	IgdbID      int64
 }
 
@@ -34,6 +36,8 @@ func (q *Queries) AddIGDBGame(ctx context.Context, arg AddIGDBGameParams) (Game,
 		arg.Publisher,
 		arg.ReleaseYear,
 		arg.CoverUrl,
+		arg.Genres,
+		arg.Platforms,
 		arg.IgdbID,
 	)
 	var i Game
@@ -45,6 +49,8 @@ func (q *Queries) AddIGDBGame(ctx context.Context, arg AddIGDBGameParams) (Game,
 		&i.IgdbID,
 		&i.ReleaseYear,
 		&i.CoverUrl,
+		&i.Genres,
+		&i.Platforms,
 	)
 	return i, err
 }
@@ -52,7 +58,7 @@ func (q *Queries) AddIGDBGame(ctx context.Context, arg AddIGDBGameParams) (Game,
 const createGame = `-- name: CreateGame :one
 INSERT INTO games (name, series, publisher)
 VALUES ($1, $2, $3)
-RETURNING id, name, series, publisher, igdb_id, release_year, cover_url
+RETURNING id, name, series, publisher, igdb_id, release_year, cover_url, genres, platforms
 `
 
 type CreateGameParams struct {
@@ -72,6 +78,8 @@ func (q *Queries) CreateGame(ctx context.Context, arg CreateGameParams) (Game, e
 		&i.IgdbID,
 		&i.ReleaseYear,
 		&i.CoverUrl,
+		&i.Genres,
+		&i.Platforms,
 	)
 	return i, err
 }
@@ -90,7 +98,7 @@ func (q *Queries) DeleteGame(ctx context.Context, id pgtype.UUID) (int64, error)
 }
 
 const findGameByIGDBID = `-- name: FindGameByIGDBID :one
-SELECT id, name, series, publisher, igdb_id, release_year, cover_url FROM games
+SELECT id, name, series, publisher, igdb_id, release_year, cover_url, genres, platforms FROM games
 WHERE igdb_id = $1::bigint
 `
 
@@ -105,12 +113,14 @@ func (q *Queries) FindGameByIGDBID(ctx context.Context, igdbID int64) (Game, err
 		&i.IgdbID,
 		&i.ReleaseYear,
 		&i.CoverUrl,
+		&i.Genres,
+		&i.Platforms,
 	)
 	return i, err
 }
 
 const getGame = `-- name: GetGame :one
-SELECT id, name, series, publisher, igdb_id, release_year, cover_url FROM games
+SELECT id, name, series, publisher, igdb_id, release_year, cover_url, genres, platforms FROM games
 WHERE id = $1
 `
 
@@ -125,12 +135,41 @@ func (q *Queries) GetGame(ctx context.Context, id pgtype.UUID) (Game, error) {
 		&i.IgdbID,
 		&i.ReleaseYear,
 		&i.CoverUrl,
+		&i.Genres,
+		&i.Platforms,
 	)
 	return i, err
 }
 
+const listIGDBIDsWithoutDetails = `-- name: ListIGDBIDsWithoutDetails :many
+SELECT igdb_id::bigint FROM games
+WHERE igdb_id IS NOT NULL AND (genres IS NULL OR platforms IS NULL)
+ORDER BY igdb_id
+LIMIT $1
+`
+
+func (q *Queries) ListIGDBIDsWithoutDetails(ctx context.Context, limit int32) ([]int64, error) {
+	rows, err := q.db.Query(ctx, listIGDBIDsWithoutDetails, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []int64{}
+	for rows.Next() {
+		var igdb_id int64
+		if err := rows.Scan(&igdb_id); err != nil {
+			return nil, err
+		}
+		items = append(items, igdb_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const searchGames = `-- name: SearchGames :many
-SELECT id, name, series, publisher, igdb_id, release_year, cover_url FROM games
+SELECT id, name, series, publisher, igdb_id, release_year, cover_url, genres, platforms FROM games
 WHERE strpos(lower(name), lower($1::text)) > 0
 ORDER BY name, id
 LIMIT 50
@@ -153,6 +192,8 @@ func (q *Queries) SearchGames(ctx context.Context, search string) ([]Game, error
 			&i.IgdbID,
 			&i.ReleaseYear,
 			&i.CoverUrl,
+			&i.Genres,
+			&i.Platforms,
 		); err != nil {
 			return nil, err
 		}
@@ -164,11 +205,28 @@ func (q *Queries) SearchGames(ctx context.Context, search string) ([]Game, error
 	return items, nil
 }
 
+const setDetails = `-- name: SetDetails :exec
+UPDATE games
+SET genres = $1, platforms = $2
+WHERE igdb_id = $3::bigint
+`
+
+type SetDetailsParams struct {
+	Genres    []string
+	Platforms []string
+	IgdbID    int64
+}
+
+func (q *Queries) SetDetails(ctx context.Context, arg SetDetailsParams) error {
+	_, err := q.db.Exec(ctx, setDetails, arg.Genres, arg.Platforms, arg.IgdbID)
+	return err
+}
+
 const updateGame = `-- name: UpdateGame :one
 UPDATE games
 SET name = $2, series = $3, publisher = $4
 WHERE id = $1
-RETURNING id, name, series, publisher, igdb_id, release_year, cover_url
+RETURNING id, name, series, publisher, igdb_id, release_year, cover_url, genres, platforms
 `
 
 type UpdateGameParams struct {
@@ -194,6 +252,8 @@ func (q *Queries) UpdateGame(ctx context.Context, arg UpdateGameParams) (Game, e
 		&i.IgdbID,
 		&i.ReleaseYear,
 		&i.CoverUrl,
+		&i.Genres,
+		&i.Platforms,
 	)
 	return i, err
 }

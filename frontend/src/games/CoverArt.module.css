@@ -1,0 +1,17 @@
+.cover,
+.missing {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 3px;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 30%);
+  object-fit: cover;
+}
+
+.missing {
+  display: grid;
+  place-items: center;
+  background: var(--colour-border-ink);
+  color: var(--colour-linen);
+  font-size: 22px;
+}

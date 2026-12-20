@@ -3,13 +3,17 @@ package playthroughs
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/jackc/pgx/v5/pgtype"
+
+	"game-tracker/backend/internal/games"
 )
 
 const (
 	earliestYear = 1950
 	latestYear   = 2100
+	mostHours    = 10000
 )
 
 type playthroughRequest struct {
@@ -17,6 +21,8 @@ type playthroughRequest struct {
 	StartedOn   pgtype.Date `json:"startedOn"`
 	CompletedOn pgtype.Date `json:"completedOn"`
 	PlayedYear  pgtype.Int4 `json:"playedYear"`
+	Platform    pgtype.Text `json:"platform"`
+	Hours       pgtype.Int4 `json:"hours"`
 }
 
 func (r *playthroughRequest) validate() error {
@@ -31,9 +37,13 @@ func (r *playthroughRequest) validate() error {
 		return errors.New("use either playedYear or dates, not both")
 	case r.PlayedYear.Valid && (r.PlayedYear.Int32 < earliestYear || r.PlayedYear.Int32 > latestYear):
 		return fmt.Errorf("playedYear must be between %d and %d", earliestYear, latestYear)
+	case r.Hours.Valid && (r.Hours.Int32 < 1 || r.Hours.Int32 > mostHours):
+		return fmt.Errorf("hours must be between 1 and %d", mostHours)
+	case r.Platform.Valid && strings.TrimSpace(r.Platform.String) == "":
+		return errors.New("platform must be a name or null")
 	}
 
-	return nil
+	return games.ValidateText("platform", r.Platform.String)
 }
 
 func isInfinite(date pgtype.Date) bool {

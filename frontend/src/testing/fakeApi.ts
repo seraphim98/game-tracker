@@ -7,5 +7,6 @@ export function fakeApi(): Mocked<ApiClient> {
   api.listPlaythroughs.mockResolvedValue([]);
   api.searchGames.mockResolvedValue([]);
   api.searchCatalogue.mockResolvedValue([]);
+  api.getProfile.mockResolvedValue({ picture: null });
   return api;
 }

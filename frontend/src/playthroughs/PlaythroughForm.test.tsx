@@ -45,6 +45,8 @@ describe('adding', () => {
       startedOn: null,
       completedOn: null,
       playedYear: null,
+      platform: null,
+      hours: null,
     });
     expect(api.addFromCatalogue).not.toHaveBeenCalled();
   });
@@ -71,7 +73,7 @@ describe('adding', () => {
     await pickCeleste();
     expect(screen.getByLabelText('Started')).toHaveFocus();
     setDate('Started', '2024-01-05');
-    setDate('Completed', '2024-02-10');
+    setDate('Finished', '2024-02-10');
     await userEvent.click(screen.getByRole('button', { name: 'Save and add another' }));
 
     expect(await screen.findByText('Added Celeste.')).toBeInTheDocument();
@@ -80,6 +82,8 @@ describe('adding', () => {
       startedOn: '2024-01-05',
       completedOn: '2024-02-10',
       playedYear: null,
+      platform: null,
+      hours: null,
     });
     expect(screen.getByLabelText('Game')).toHaveFocus();
     expect(screen.getByLabelText('Started')).toHaveValue('');
@@ -118,8 +122,44 @@ describe('adding', () => {
       startedOn: null,
       completedOn: null,
       playedYear: 2019,
+      platform: null,
+      hours: null,
     });
     expect(screen.getByLabelText('Year played')).toHaveValue(null);
+  });
+
+  it('saves a platform the game is on, and hours, then clears the hours for the next game', async () => {
+    const { api } = renderNew();
+    expect(screen.queryByRole('combobox', { name: 'Platform' })).not.toBeInTheDocument();
+    await pickCeleste();
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Platform' }));
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(celeste.platforms);
+    await userEvent.click(screen.getByRole('option', { name: 'Nintendo Switch' }));
+    await userEvent.type(screen.getByLabelText('Hours played'), '12');
+    await userEvent.click(screen.getByRole('button', { name: 'Save and add another' }));
+
+    await screen.findByText('Added Celeste.');
+    expect(api.createPlaythrough).toHaveBeenCalledWith(
+      expect.objectContaining({ platform: 'Nintendo Switch', hours: 12 }),
+    );
+    expect(screen.getByLabelText('Hours played')).toHaveValue('');
+  });
+
+  it('does not save a platform that the next game is not on', async () => {
+    const { api } = renderNew();
+    await pickCeleste();
+    await userEvent.click(screen.getByRole('combobox', { name: 'Platform' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Nintendo Switch' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
+    api.searchGames.mockResolvedValue([{ ...celeste, id: 'game-halo', igdbId: 740, name: 'Halo', platforms: ['Xbox'] }]);
+    await userEvent.type(screen.getByLabelText('Game'), 'halo');
+    await userEvent.click(await screen.findByRole('button', { name: /^Halo/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(api.createPlaythrough).toHaveBeenCalled());
+    expect(api.createPlaythrough).toHaveBeenCalledWith(expect.objectContaining({ gameId: 'game-halo', platform: null }));
   });
 
   it('refuses an impossible year', async () => {
@@ -136,7 +176,7 @@ describe('adding', () => {
     renderNew();
     await pickCeleste();
     setDate('Started', '2024-02-10');
-    setDate('Completed', '2024-01-05');
+    setDate('Finished', '2024-01-05');
 
     expect(screen.getByText('This is before the start date')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
@@ -162,7 +202,7 @@ describe('editing', () => {
     api.updatePlaythrough.mockResolvedValue(completedCeleste);
     expect(screen.getByLabelText('Started')).toHaveValue('2024-01-05');
 
-    setDate('Completed', '');
+    setDate('Finished', '');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(onDone).toHaveBeenCalled());
@@ -171,6 +211,8 @@ describe('editing', () => {
       startedOn: '2024-01-05',
       completedOn: null,
       playedYear: null,
+      platform: null,
+      hours: null,
     });
   });
 
@@ -180,7 +222,7 @@ describe('editing', () => {
     expect(screen.getByLabelText('Year played')).toHaveValue(2019);
 
     await userEvent.click(screen.getByLabelText('Dates'));
-    setDate('Completed', '2019-06-01');
+    setDate('Finished', '2019-06-01');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(onDone).toHaveBeenCalled());
@@ -189,7 +231,21 @@ describe('editing', () => {
       startedOn: null,
       completedOn: '2019-06-01',
       playedYear: null,
+      platform: null,
+      hours: null,
     });
+  });
+
+  it('keeps a saved platform and hours, even one IGDB no longer lists', async () => {
+    const { api } = renderExisting({ ...completedCeleste, platform: 'Stadia', hours: 9 });
+    api.updatePlaythrough.mockResolvedValue(completedCeleste);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(api.updatePlaythrough).toHaveBeenCalled());
+    expect(api.updatePlaythrough).toHaveBeenCalledWith(
+      completedCeleste.id,
+      expect.objectContaining({ platform: 'Stadia', hours: 9 }),
+    );
   });
 
   it('only deletes after a second click', async () => {

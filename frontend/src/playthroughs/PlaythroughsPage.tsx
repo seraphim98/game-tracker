@@ -1,61 +1,60 @@
-import { Alert, Button, Container, Group, Loader, Modal, SimpleGrid, Text, Title } from '@mantine/core';
-import { useQuery } from '@tanstack/react-query';
+import { Alert, Button, Group, Loader, Modal, Text } from '@mantine/core';
 import { useState } from 'react';
-import { useAuth } from 'react-oidc-context';
 
-import { useApi } from '../api/ApiContext';
-import type { Playthrough } from '../api/Playthrough';
-import { PlaythroughCard } from './PlaythroughCard';
+import { PageLayout } from '../layout/PageLayout';
+import { Library } from './Library';
+import { PlaythroughDetails } from './PlaythroughDetails';
 import { PlaythroughForm } from './PlaythroughForm';
+import { usePlaythroughs } from './usePlaythroughs';
 
 export function PlaythroughsPage() {
-  const auth = useAuth();
-  const api = useApi();
-  const [editing, setEditing] = useState<Playthrough | 'new' | null>(null);
-  const { data, error, isPending } = useQuery({
-    queryKey: ['playthroughs'],
-    queryFn: () => api.listPlaythroughs(),
-  });
+  const [adding, setAdding] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const { data, error, isPending } = usePlaythroughs();
 
-  const close = () => setEditing(null);
+  const opened = data?.find(({ id }) => id === openId);
+
+  const open = (id: string) => {
+    setEditing(false);
+    setOpenId(id);
+  };
 
   return (
-    <Container size="xl" py="md">
-      <Group justify="space-between" mb="lg">
-        <Title order={1} size="h2">
-          Game Tracker
-        </Title>
-        <Group>
-          <Text size="sm" c="dimmed">
-            {auth.user?.profile.preferred_username}
-          </Text>
-          <Button variant="default" onClick={() => void auth.signoutRedirect()}>
-            Log out
-          </Button>
-          <Button onClick={() => setEditing('new')}>Add game</Button>
-        </Group>
-      </Group>
-
-      {isPending && <Loader aria-label="Loading games" />}
-      {error && (
-        <Alert color="red" title="Your games couldn't be loaded">
-          {error.message}
-        </Alert>
-      )}
-      {data?.length === 0 && <Text>No games yet. Add the first one you remember playing.</Text>}
-      {data && (
-        <SimpleGrid cols={{ base: 2, xs: 3, sm: 4, lg: 6 }}>
-          {data.map((playthrough) => (
-            <PlaythroughCard key={playthrough.id} playthrough={playthrough} onEdit={setEditing} />
-          ))}
-        </SimpleGrid>
+    <>
+      {data && data.length > 0 ? (
+        <Library playthroughs={data} onOpen={({ id }) => open(id)} onAdd={() => setAdding(true)} />
+      ) : (
+        <PageLayout sidebar={null}>
+          {isPending && <Loader aria-label="Loading games" />}
+          {error && (
+            <Alert color="red" variant="white" title="Your games couldn't be loaded">
+              {error.message}
+            </Alert>
+          )}
+          {data && (
+            <Group>
+              <Text>No games yet. Add the first one you remember playing.</Text>
+              <Button size="md" h={44} onClick={() => setAdding(true)}>
+                Add game
+              </Button>
+            </Group>
+          )}
+        </PageLayout>
       )}
 
-      <Modal opened={editing !== null} onClose={close} title={editing === 'new' ? 'Add a game' : 'Edit game'}>
-        {editing !== null && (
-          <PlaythroughForm playthrough={editing === 'new' ? undefined : editing} onDone={close} />
-        )}
+      <Modal opened={adding} onClose={() => setAdding(false)} title="Add a game">
+        <PlaythroughForm onDone={() => setAdding(false)} />
       </Modal>
-    </Container>
+      <Modal
+        opened={opened !== undefined}
+        onClose={() => setOpenId(null)}
+        title={editing ? 'Edit game' : 'Game details'}
+        size="lg"
+      >
+        {opened && editing && <PlaythroughForm playthrough={opened} onDone={() => setEditing(false)} />}
+        {opened && !editing && <PlaythroughDetails playthrough={opened} onEdit={() => setEditing(true)} />}
+      </Modal>
+    </>
   );
 }

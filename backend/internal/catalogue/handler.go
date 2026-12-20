@@ -75,6 +75,8 @@ func (h *Handler) Add(c *gin.Context) {
 		Publisher:   optionalText(found.Publisher),
 		ReleaseYear: pgtype.Int4{Int32: int32(found.ReleaseYear), Valid: found.ReleaseYear != 0},
 		CoverUrl:    optionalText(found.CoverURL),
+		Genres:      found.Genres,
+		Platforms:   found.Platforms,
 	})
 
 	if err != nil {

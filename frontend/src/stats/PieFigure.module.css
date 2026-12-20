@@ -1,0 +1,50 @@
+.figure {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.pie {
+  align-self: center;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--colour-border-ink);
+  white-space: nowrap;
+}
+
+.colour {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.name {
+  flex: 1;
+  white-space: normal;
+}
+
+.note {
+  margin: 12px 0 0;
+  color: var(--colour-muted-on-ink);
+  font-size: 15px;
+}

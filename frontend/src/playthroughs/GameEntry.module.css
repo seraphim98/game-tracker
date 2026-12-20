@@ -1,0 +1,45 @@
+.entry {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.title {
+  max-width: 100%;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* Makes the whole entry clickable, while screen readers still get a short button name. */
+.open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.fact {
+  color: var(--colour-muted-on-ink);
+  font-size: 15px;
+}

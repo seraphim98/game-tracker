@@ -11,6 +11,8 @@ type gameReply struct {
 	FirstReleaseDate int64   `json:"first_release_date"`
 	Franchises       []named `json:"franchises"`
 	Collections      []named `json:"collections"`
+	Genres           []named `json:"genres"`
+	Platforms        []named `json:"platforms"`
 	Cover            struct {
 		ImageID string `json:"image_id"`
 	} `json:"cover"`
@@ -32,6 +34,8 @@ func (r gameReply) game() Game {
 		Publisher:   r.publisher(),
 		ReleaseYear: r.releaseYear(),
 		CoverURL:    r.coverURL(),
+		Genres:      names(r.Genres),
+		Platforms:   names(r.Platforms),
 	}
 }
 
@@ -51,6 +55,15 @@ func (r gameReply) publisher() string {
 	}
 
 	return ""
+}
+
+func names(list []named) []string {
+	found := make([]string, 0, len(list))
+	for _, item := range list {
+		found = append(found, item.Name)
+	}
+
+	return found
 }
 
 func (r gameReply) releaseYear() int {

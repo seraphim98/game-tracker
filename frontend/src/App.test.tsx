@@ -41,7 +41,7 @@ describe('App', () => {
     });
     renderApp();
 
-    expect(await screen.findByText('sam')).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Your menu' })).toBeVisible();
     expect(signinSilent).toHaveBeenCalledTimes(1);
   });
 
@@ -71,18 +71,32 @@ describe('App', () => {
     });
     renderApp();
 
-    await screen.findByText('sam');
+    await screen.findByRole('button', { name: 'Your menu' });
     expect(window.location.href).toBe('https://games.test/');
+  });
+
+  it('keeps its address after a reload, and can go back between pages', async () => {
+    window.history.replaceState({}, '', '/stats');
+    await loginManager.storeUser(someone);
+    renderApp();
+    expect(await screen.findByText('Add some games to see your stats.')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'My games' }));
+    expect(await screen.findByText(/No games yet/)).toBeInTheDocument();
+
+    window.history.back();
+    expect(await screen.findByText('Add some games to see your stats.')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/stats');
   });
 
   it('returns to the login page when the session ends', async () => {
     await loginManager.storeUser(someone);
     renderApp();
-    await screen.findByText('sam');
+    await screen.findByRole('button', { name: 'Your menu' });
 
     await loginManager.removeUser();
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeVisible();
-    expect(screen.queryByText('sam')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Your menu' })).not.toBeInTheDocument();
   });
 
   it('logs out of the identity server too', async () => {
@@ -90,7 +104,8 @@ describe('App', () => {
     const signoutRedirect = vi.spyOn(loginManager, 'signoutRedirect').mockResolvedValue();
     renderApp();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Your menu' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Log out' }));
     expect(signoutRedirect).toHaveBeenCalled();
   });
 });

@@ -1,0 +1,18 @@
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--colour-muted-on-linen);
+  font-size: 15px;
+}
+
+.select {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--colour-border-linen);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--colour-ink);
+  font: inherit;
+  font-size: 16px;
+}

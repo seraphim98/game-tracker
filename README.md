@@ -2,7 +2,17 @@
 
 A web app for recording the games I've played, with when I started and finished each one. It replaces a list kept in a note.
 
-**Status: step 4 of 5 is finished.** HTTPS, Keycloak login and the devcontainer work on this PC, though logging in from a phone is still to be checked. The API runs behind Caddy and checks tokens and stores each person's playthroughs privately, using a list of games shared by everyone. The React app is in use, and the old note has been moved into it.
+**Status: steps 1 to 4 of 5 are built, and the app is in use.** People log in through Keycloak and keep a private list of playthroughs, with dates, platform and hours. There is a library with search and filters, a stats page, and a page for filling in hours and platforms quickly. The old note has been moved in. See [What's left](#whats-left) for the rest.
+
+## Where to find things
+
+| Document | Covers |
+|---|---|
+| This file | The plan, architecture, authorisation rules, setup and decisions |
+| `CLAUDE.md` | Rules for working on the code |
+| [`backend/README.md`](backend/README.md) | How the API is laid out, and how to add an endpoint. Most packages have their own README |
+| [`frontend/README.md`](frontend/README.md) | How the React app is laid out, its login, library and stats |
+| [`frontend/design/DESIGN.md`](frontend/design/DESIGN.md) | The rules for how the app looks, with mockups |
 
 ## Goals
 
@@ -13,8 +23,8 @@ A web app for recording the games I've played, with when I started and finished 
 
 ### Not in the first version
 
-- Reviews and ratings (planned later; each will belong to one user and one game)
-- Importing the existing note (entries will be retyped through the app)
+- Reviews and ratings (see [What's left](#whats-left))
+- Importing the old note automatically (it was retyped through the app)
 - Editing someone else's list, or sharing single games
 - Admin features, apart from managing the shared list of games
 - The AWS deployment itself
@@ -105,6 +115,7 @@ A scope says what the app may do for someone. A role says what that person may d
 |---|---|
 | `id` | Our own ID, used by every other table |
 | `issuer`, `subject` | The identity server and its ID for this person; unique together |
+| `picture` | Optional; the name of a built-in profile picture |
 
 Game data never refers to a Keycloak ID. Changing identity server means relinking users, not rewriting their games.
 
@@ -116,6 +127,7 @@ Game data never refers to a Keycloak ID. Changing identity server means relinkin
 | `name` | Required; not unique, as different games can share a name |
 | `series`, `publisher` | Optional, for grouping |
 | `igdb_id` | Unique; empty for games an admin added by hand |
+| `genres`, `platforms` | Lists from IGDB; empty until IGDB has been asked, which happens when the API starts |
 | `release_year`, `cover_url` | Optional, copied from IGDB |
 
 **`playthroughs`**: one person playing one game. A replay is another row.
@@ -127,9 +139,11 @@ Game data never refers to a Keycloak ID. Changing identity server means relinkin
 | `game_id` | A game with playthroughs can't be deleted |
 | `started_on` | Optional date |
 | `completed_on` | Optional date; can't be before `started_on` |
-| `played_year` | Optional; used instead of the dates when only the year is known, and shown as completed |
+| `played_year` | Optional; used instead of the dates when only the year is known, and shown as finished |
+| `platform` | Optional; what it was played on |
+| `hours` | Optional; whole hours played, from 1 to 10000 |
 
-**`list_shares`**: gives one user read-only access to another's whole list.
+**`list_shares`** (not built yet, part of step 5): gives one user read-only access to another's whole list.
 
 | Column | Notes |
 |---|---|
@@ -147,7 +161,51 @@ Each step is finished when its check passes.
 | 4 | React login, games list, add/edit form | The old note can be retyped comfortably, several games in a row |
 | 5 | Read-only list sharing | Tests show a viewer can read but not edit, and loses access when the share is removed |
 
+Steps 2 to 4 are finished. Step 1 still needs its check from a phone, and step 5 hasn't been started.
+
+## What's left
+
+| Task | What is known | Still to decide |
+|---|---|---|
+| Read-only list sharing (step 5) | The [rules](#authorisation-what-are-you-allowed-to-do) and the `list_shares` table are planned. A whole list is shared, never single games | How an owner picks who to share with, such as by email or an invite link |
+| Reviews | Each belongs to one user and one game, not to a playthrough, so a replay doesn't need another | Who can read them, whether they have a rating, and how they look |
+| Screens for admins | The API already lets a `game-admin` add, change and delete shared games. The app has no screens for it | How they look |
+| Merging duplicate games | A game added by hand can also exist as an IGDB game | How to pick which to keep, and move its playthroughs |
+| Security review | See the [plan](#security-review) | |
+| Phone check | Log in and use the app from a phone on the WiFi, including the Back button on iOS | |
+| AWS, and automated builds | See [Moving to AWS](#moving-to-aws) | |
+
 Keycloak's configuration is kept in the repository so it can be rebuilt from scratch. Passwords and other secrets are not.
+
+## Security review
+
+Do the whole review once sharing and reviews are built, because both change who can see what. Do it again for the AWS setup before anything is reachable from the internet. Parts 1, 2 and 5 are also worth doing now if the app is open to the WiFi.
+
+It should answer one question: what could each of these people do that they shouldn't?
+
+- Someone on the WiFi with no account
+- Someone with an account, acting on another person's data or on the shared games
+- Someone holding a stolen access token, or running a script in another person's browser
+- Anyone reading this repository, which is public
+
+| Part | Look at | Passes when |
+|---|---|---|
+| 1. Authorisation | Every route in `router.go`: its group, scope and role. Every query that touches a person's data. Sharing: adding, using and removing a share, and what a viewer can reach through it | Each route has a test for no token, a missing scope and a different user, and a removed share stops working at once |
+| 2. Login and tokens | The checks in `backend/internal/auth`. In `keycloak/realm.json`: redirect addresses, PKCE, token lifetimes, password rules, protection against guessing. How the app renews and drops tokens, and what logging out ends | Each token check has a test that fails without it, and each Keycloak setting has a known reason |
+| 3. Input and limits | Validation, body size and the request limits, including the cost of requests with bad tokens, which are refused before the limit for each user applies. What error messages reveal | Bad input gets a 4xx with no internal detail, and one person can't slow the app for the rest |
+| 4. Browser | The Content Security Policy and other headers, on the app and on Keycloak's pages. Whether a strict HTTPS header (HSTS) suits a local certificate. Review text, which is the first free text one person writes and another reads | Review text can't run as code, and each missing header has a reason |
+| 5. Network and containers | What answers on the PC's WiFi address, from another device. Which `/auth` paths Caddy lets through. Container users, permissions and networks. Where the CA's private key is | Only ports 80 and 443 answer, and the admin console and database don't |
+| 6. Secrets and logs | The whole Git history, not only the current files. What is in `logs` and `backups`, and who can open them | No secrets or personal details are in Git, and no tokens are in the logs |
+| 7. Dependencies | Known vulnerabilities in Go modules, npm packages and container images, and how updates will be noticed | Nothing known and reachable is left without a fix or a reason |
+
+### How to run it
+
+1. List the routes, data and people first, and compare them with the [authorisation rules](#authorisation-what-are-you-allowed-to-do). A gap in the rules matters more than a bug in one route.
+2. Run the scanners: `govulncheck` for Go, `npm audit` for the front end, `gitleaks` for the Git history and `trivy` for the images. They find known problems only, so they don't replace reading the code. `trivy` needs Docker, so it runs from Windows.
+3. Read the code and settings for each part, and try each attack against this setup only. Use two ordinary test accounts and one admin, and take a [backup](#backing-up-the-games) first.
+4. For each problem, note who could use it, what they would gain, and how to repeat it. Fix the ones that expose or change someone's data first.
+5. Give each fix a test that fails without it.
+6. Keep unfixed problems out of this public repository. Once they are fixed, update the rules or decisions here if any changed.
 
 ## Development environment
 
@@ -186,6 +244,17 @@ The API's logs are saved in `logs/api.log`, one JSON object per line. Each reque
 - Show only problems: `Get-Content logs\api.log | ConvertFrom-Json | Where-Object level -ne INFO | Format-List time, level, msg, id, user`
 
 For the other containers, use `docker compose logs -f keycloak` (or `proxy`, or `db`). Those are lost when the container is replaced.
+
+### Backing up the games
+
+Do this before applying a change that adds a migration. From Windows, in the project folder:
+
+```powershell
+docker compose exec db pg_dump -U postgres -Fc -f /tmp/games.dump games
+docker compose cp db:/tmp/games.dump backups/games.dump
+```
+
+The second command replaces any earlier `backups/games.dump`, so change the name to keep both. `backups` is ignored by Git. Keycloak's users are in a separate database, `keycloak`, which is backed up the same way. Restoring a backup hasn't been tried yet.
 
 ### Opening the app to the WiFi
 
@@ -232,9 +301,6 @@ Automated builds (CI) are also left until then. They will need a Postgres for th
 | Local CA and router-provided name | Free, and nothing about the network is published | A real domain with public certificates: no setup on each device, but a yearly cost and a public record of the name |
 | keycloak-config-cli | Keycloak's settings are kept in Git and applied every time | Terraform: better suited to AWS, but needs a state file, and Cognito would need its own definitions anyway |
 | IGDB | Has names, series, publishers and covers for games on every platform, and encourages storing them | SteamGridDB: art only. SteamDB: no API |
+| Accounts created by hand | Only a few people at home need one, and Keycloak can't check email addresses without a mail server | Open sign-up: to be reconsidered for AWS, with verified email addresses |
+| One fixed look, described in `frontend/design/DESIGN.md` | Covers are loud, so they sit on a dark area and the controls on a light one | Separate light and dark modes: a second version of every screen to design and check |
 | Docker Compose | Enough for a few containers on one PC | Kubernetes: built for problems this project doesn't have |
-
-## Open questions
-
-- **Sharing:** how does an owner pick who to share with, such as by email or an invite link?
-- **Accounts:** can people register themselves, or are accounts created by hand?

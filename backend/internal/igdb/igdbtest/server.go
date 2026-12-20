@@ -17,7 +17,7 @@ const (
 
 	Halo = `[{"id":740,"name":"Halo: Combat Evolved","first_release_date":1005782400,
 		"cover":{"id":1,"image_id":"co2r2r"},"franchises":[{"id":137,"name":"Halo"}],
-		"collections":[{"id":173,"name":"Halo collection"}],"involved_companies":[
+		"collections":[{"id":173,"name":"Halo collection"}],"genres":[{"id":5,"name":"Shooter"},{"id":31,"name":"Adventure"}],"platforms":[{"id":11,"name":"Xbox"},{"id":6,"name":"PC (Microsoft Windows)"}],"involved_companies":[
 		{"publisher":false,"company":{"name":"Bungie"}},{"publisher":true,"company":{"name":"Microsoft Game Studios"}}]}]`
 )
 

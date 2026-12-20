@@ -13,6 +13,7 @@ import (
 	"game-tracker/backend/internal/igdb"
 	"game-tracker/backend/internal/logging"
 	"game-tracker/backend/internal/playthroughs"
+	"game-tracker/backend/internal/users"
 )
 
 func NewRouter(logger *slog.Logger, verifier *auth.Verifier, database *queries.Queries, igdbClient *igdb.Client) *gin.Engine {
@@ -28,6 +29,10 @@ func NewRouter(logger *slog.Logger, verifier *auth.Verifier, database *queries.Q
 	canRead := auth.RequireScope("games:read")
 	canWrite := auth.RequireScope("games:write")
 	isAdmin := auth.RequireRole("game-admin")
+
+	usersHandler := users.NewHandler(database)
+	private.GET("/profile", canRead, usersHandler.GetProfile)
+	private.PUT("/profile", canWrite, usersHandler.UpdateProfile)
 
 	gamesHandler := games.NewHandler(database)
 	private.GET("/games", canRead, gamesHandler.Search)

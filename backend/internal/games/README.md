@@ -14,6 +14,6 @@ The list of games shared by everyone. Who played them is in `playthroughs`.
 { "name": "Halo", "series": "Halo", "publisher": "Microsoft" }
 ```
 
-Games are normally added through `catalogue`, which also fills in `igdbId`, `releaseYear` and `coverUrl`. Admins can add and correct them here. Only `name` is required. Each field can be up to 200 characters.
+Games are normally added through `catalogue`, which also fills in `igdbId`, `releaseYear`, `coverUrl`, `genres` and `platforms`. Admins can add and correct them here. Only `name` is required. Each field can be up to 200 characters.
 
 These rows have no owner, so the admin role protects them instead of a `user_id` check.

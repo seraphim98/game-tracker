@@ -29,13 +29,13 @@ func (r *gameRequest) validate() error {
 		return errors.New("name is required")
 	}
 	return errors.Join(
-		validateText("name", r.Name),
-		validateText("series", r.Series),
-		validateText("publisher", r.Publisher),
+		ValidateText("name", r.Name),
+		ValidateText("series", r.Series),
+		ValidateText("publisher", r.Publisher),
 	)
 }
 
-func validateText(field, value string) error {
+func ValidateText(field, value string) error {
 	if utf8.RuneCountInString(value) > maxTextLength {
 		return fmt.Errorf("%s is longer than %d characters", field, maxTextLength)
 	}

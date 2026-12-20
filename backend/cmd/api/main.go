@@ -10,6 +10,7 @@ import (
 
 	"game-tracker/backend/internal/api"
 	"game-tracker/backend/internal/auth"
+	"game-tracker/backend/internal/catalogue"
 	"game-tracker/backend/internal/database"
 	"game-tracker/backend/internal/database/queries"
 	"game-tracker/backend/internal/igdb"
@@ -59,6 +60,20 @@ func run() error {
 	}
 
 	slog.Info("api listening", "address", address, "issuer", cfg.Issuer)
+	gameQueries, igdbClient := queries.New(pool), igdb.NewClient(igdbConfig)
+	go fillDetails(untilStopped, gameQueries, igdbClient)
+
 	verifier := auth.NewVerifier(context.Background(), cfg)
-	return serve(untilStopped, listener, newServer(api.NewRouter(logger, verifier, queries.New(pool), igdb.NewClient(igdbConfig))))
+	return serve(untilStopped, listener, newServer(api.NewRouter(logger, verifier, gameQueries, igdbClient)))
+}
+
+func fillDetails(ctx context.Context, database *queries.Queries, client *igdb.Client) {
+	filled, err := catalogue.FillDetails(ctx, database, client)
+	if err != nil {
+		slog.Warn("some games still have no genres or platforms", "error", err)
+	}
+
+	if filled > 0 {
+		slog.Info("genres and platforms filled in", "games", filled)
+	}
 }

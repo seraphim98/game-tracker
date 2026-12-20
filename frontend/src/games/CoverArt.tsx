@@ -1,4 +1,4 @@
-import { AspectRatio, Center, Image, Text } from '@mantine/core';
+import classes from './CoverArt.module.css';
 
 interface CoverArtProps {
   name: string;
@@ -6,17 +6,24 @@ interface CoverArtProps {
 }
 
 export function CoverArt({ name, url }: CoverArtProps) {
+  if (!url) {
+    return (
+      <div className={classes.missing} role="img" aria-label={`${name} cover`}>
+        {name.charAt(0).toUpperCase()}
+      </div>
+    );
+  }
+
+  const sharperUrl = url.replace('/t_cover_big/', '/t_cover_big_2x/');
+
   return (
-    <AspectRatio ratio={3 / 4}>
-      {url ? (
-        <Image src={url} alt="" loading="lazy" />
-      ) : (
-        <Center bg="var(--mantine-color-default-hover)" aria-hidden>
-          <Text size="xl" c="dimmed">
-            {name.charAt(0).toUpperCase()}
-          </Text>
-        </Center>
-      )}
-    </AspectRatio>
+    <img
+      className={classes.cover}
+      src={url}
+      srcSet={`${url} 264w, ${sharperUrl} 528w`}
+      sizes="(min-width: 1360px) 270px, (min-width: 860px) 20vw, 45vw"
+      alt={`${name} cover`}
+      loading="lazy"
+    />
   );
 }

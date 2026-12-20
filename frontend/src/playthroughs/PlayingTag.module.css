@@ -1,0 +1,8 @@
+.tag {
+  padding: 2px 9px;
+  border-radius: 5px;
+  background: var(--colour-honey);
+  color: var(--colour-on-honey);
+  font-size: 13px;
+  line-height: 1.5;
+}

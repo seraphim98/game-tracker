@@ -1,0 +1,15 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.genre {
+  min-height: 48px;
+  padding: 5px 0;
+}
+
+.empty {
+  margin: 0;
+  color: var(--colour-muted-on-linen);
+}

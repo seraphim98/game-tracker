@@ -1,0 +1,7 @@
+/* The space around the picture makes it big enough to tap, without taking room from the logo. */
+.button {
+  display: block;
+  margin: -6px;
+  padding: 6px;
+  border-radius: 50%;
+}

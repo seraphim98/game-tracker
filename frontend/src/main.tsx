@@ -1,4 +1,7 @@
 import '@mantine/core/styles.css';
+import '@mantine/charts/styles.css';
+import '@fontsource-variable/archivo/wdth.css';
+import './global.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
