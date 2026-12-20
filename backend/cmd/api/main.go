@@ -10,6 +10,8 @@ import (
 
 	"game-tracker/backend/internal/api"
 	"game-tracker/backend/internal/auth"
+	"game-tracker/backend/internal/database"
+	"game-tracker/backend/internal/database/queries"
 	"game-tracker/backend/internal/logging"
 )
 
@@ -37,6 +39,13 @@ func run() error {
 	}
 
 	slog.SetDefault(logger)
+
+	pool, err := database.Open(untilStopped, "")
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+
 	listener, err := net.Listen("tcp", address)
 	if err != nil {
 		return err
@@ -44,5 +53,5 @@ func run() error {
 
 	slog.Info("api listening", "address", address, "issuer", cfg.Issuer)
 	verifier := auth.NewVerifier(context.Background(), cfg)
-	return serve(untilStopped, listener, newServer(api.NewRouter(logger, verifier)))
+	return serve(untilStopped, listener, newServer(api.NewRouter(logger, verifier, queries.New(pool))))
 }

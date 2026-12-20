@@ -16,8 +16,9 @@ type Verifier struct {
 }
 
 type accessTokenClaims struct {
-	Type  string `json:"typ"`
-	Scope string `json:"scope"`
+	Type  string   `json:"typ"`
+	Scope string   `json:"scope"`
+	Roles []string `json:"roles"`
 }
 
 func NewVerifier(ctx context.Context, cfg Config) *Verifier {
@@ -53,5 +54,6 @@ func (v *Verifier) Verify(ctx context.Context, rawToken string) (User, error) {
 		Issuer:  token.Issuer,
 		Subject: token.Subject,
 		Scopes:  strings.Fields(claims.Scope),
+		Roles:   claims.Roles,
 	}, nil
 }

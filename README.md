@@ -2,7 +2,7 @@
 
 A web app for recording the games I've played, with when I started and finished each one. It replaces a list kept in a note.
 
-**Status: step 2 of 5 is finished.** HTTPS, Keycloak login and the devcontainer work on this PC, though logging in from a phone is still to be checked. The API runs behind Caddy and checks tokens, but doesn't store games yet. The front end isn't built.
+**Status: step 3 of 5 is finished.** HTTPS, Keycloak login and the devcontainer work on this PC, though logging in from a phone is still to be checked. The API runs behind Caddy and checks tokens and stores each person's playthroughs privately, using a list of games shared by everyone. The front end isn't built.
 
 ## Goals
 
@@ -13,10 +13,10 @@ A web app for recording the games I've played, with when I started and finished 
 
 ### Not in the first version
 
-- Reviews and ratings (planned later, as a child table of games)
+- Reviews and ratings (planned later; each will belong to one user and one game)
 - Importing the existing note (entries will be retyped through the app)
 - Editing someone else's list, or sharing single games
-- Admin features
+- Admin features, apart from managing the shared list of games
 - The AWS deployment itself
 
 ## Architecture
@@ -78,6 +78,7 @@ The API makes every authorisation decision. Hiding a button in React is for usab
 | Is there a valid token? | 401 |
 | Does it carry the needed scope (`games:read` or `games:write`)? | 403 |
 | Does this user have access to this list? | See below |
+| To change the shared games: does this user have the `game-admin` role? | 403 |
 
 | User | View | Edit |
 |---|---|---|
@@ -85,7 +86,9 @@ The API makes every authorisation decision. Hiding a button in React is for usab
 | Shared with | Yes | 403 |
 | Anyone else | 404 | 404 |
 
-Strangers get 404, not 403, so the API doesn't reveal what exists.
+Strangers get 404, not 403, so the API doesn't reveal what exists. Admins are strangers too: the role only covers the shared games.
+
+A scope says what the app may do for someone. A role says what that person may do. Changing the shared games needs both `games:write` and `game-admin`.
 
 ### Rules for the API
 
@@ -105,13 +108,21 @@ Strangers get 404, not 403, so the API doesn't reveal what exists.
 
 Game data never refers to a Keycloak ID. Changing identity server means relinking users, not rewriting their games.
 
-**`games`**
+**`games`**: one list shared by everyone, managed by admins.
+
+| Column | Notes |
+|---|---|
+| `id` | |
+| `name` | Required; not unique, as different games can share a name |
+| `series`, `publisher` | Optional, for grouping |
+
+**`playthroughs`**: one person playing one game. A replay is another row.
 
 | Column | Notes |
 |---|---|
 | `id` | |
 | `user_id` | The owner |
-| `name` | Required |
+| `game_id` | A game with playthroughs can't be deleted |
 | `started_on` | Optional date |
 | `completed_on` | Optional date; can't be before `started_on` |
 
@@ -129,7 +140,7 @@ Each step is finished when its check passes.
 |---|---|---|
 | 1 | Devcontainer, Compose, HTTPS, Keycloak | Log in to Keycloak over HTTPS from a phone on the WiFi |
 | 2 | Token checks in Go | Tests show expired, forged, wrong-issuer and wrong-audience tokens get 401 |
-| 3 | Games API | Tests show one user can't read, edit or delete another's games |
+| 3 | Games API | Tests show one user can't read, edit or delete another's playthroughs, and only admins can change games |
 | 4 | React login, games list, add/edit form | The old note can be retyped comfortably, several games in a row |
 | 5 | Read-only list sharing | Tests show a viewer can read but not edit, and loses access when the share is removed |
 
@@ -152,13 +163,17 @@ Run these from Windows, in the project folder.
 2. Start everything: `docker compose up -d --wait`
 3. Copy out the root certificate: `docker compose cp proxy:/data/caddy/pki/authorities/local/root.crt certs/game-tracker-root.crt`
 4. Trust it on this PC: `certutil -user -addstore Root certs\game-tracker-root.crt`
-5. Create a user at <http://localhost:8081/auth/admin>. Log in as `admin` with `KEYCLOAK_ADMIN_PASSWORD` from `.env`, switch to the `game-tracker` realm, and add the user and their password there.
+5. Create a user at <http://localhost:8081/auth/admin>. Log in as `admin` with `KEYCLOAK_ADMIN_PASSWORD` from `.env`, switch to the `game-tracker` realm, and add the user and their password there. To let them manage the shared games, assign the `game-admin` role under **Role mapping**.
 
-To develop, run **Dev Containers: Reopen in Container** in VS Code. Run the API's tests there, from `backend`, with `go test ./...`.
+To develop, run **Dev Containers: Reopen in Container** in VS Code. Run the API's tests there, from `backend`, with `go test ./...`. They use their own Postgres, `test-db`, which is separate from the real one and is kept in memory.
+
+To call the running API as yourself, run `bash scripts/try-api.sh` in the devcontainer. It shows each request and reply, and needs a user with the `game-admin` role.
 
 After changing the API or the Caddyfile, run `docker compose up -d --build --wait` and then `docker compose restart proxy` from Windows.
 
-`keycloak/realm.json` and `db/init` are only read when the database is empty. Later changes to them don't affect an existing setup.
+`keycloak/realm.json` holds Keycloak's settings. The `keycloak-config` container applies it on every `docker compose up`, so change the file, not the admin console: settings the file covers are put back. Users, and who has which role, aren't in the file and are managed in the console.
+
+`db/init` is only read when the database is empty. Later changes to it don't affect an existing setup.
 
 `realm.json` includes Keycloak's built-in `account` and `account-console` clients because it defines its own client scopes. Without them, Keycloak creates those clients with no scopes, and the account page returns 403.
 
@@ -201,6 +216,10 @@ To close it again, set `LISTEN_ADDRESS=127.0.0.1` and run `docker compose up -d 
 
 To keep this practical, the backend treats the identity server as configuration. Cognito's tokens differ slightly: access tokens may identify the app by `client_id` instead of an audience, and custom scopes have a prefix. Those differences should stay inside the token-checking code.
 
+The database must run Postgres 18 or later, because IDs are made with `uuidv7()`.
+
+Automated builds (CI) are also left until then. They will need a Postgres for the Go tests, with its address in `TEST_DATABASE_URL`.
+
 ## Decisions
 
 | Decision | Why | Alternative |
@@ -208,6 +227,7 @@ To keep this practical, the backend treats the identity server as configuration.
 | Keycloak | Teaches standard OAuth/OIDC and runs locally | Logins built in Go: simpler, but teaches less and gets replaced on AWS |
 | Tokens in React's memory | Every step is visible, and it suits API Gateway's token checks | Go holds the tokens and the browser gets a secure cookie: safer against malicious scripts, but needs sessions and CSRF protection |
 | Local CA and router-provided name | Free, and nothing about the network is published | A real domain with public certificates: no setup on each device, but a yearly cost and a public record of the name |
+| keycloak-config-cli | Keycloak's settings are kept in Git and applied every time | Terraform: better suited to AWS, but needs a state file, and Cognito would need its own definitions anyway |
 | Docker Compose | Enough for a few containers on one PC | Kubernetes: built for problems this project doesn't have |
 
 ## Open questions

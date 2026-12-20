@@ -5,3 +5,4 @@ certs/
 logs/
 node_modules/
 dist/
+scripts/

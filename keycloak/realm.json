@@ -21,12 +21,12 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
       "fullScopeAllowed": false,
-      "rootUrl": "https://${APP_HOST}",
-      "redirectUris": ["https://${APP_HOST}/callback"],
+      "rootUrl": "https://$(env:APP_HOST)",
+      "redirectUris": ["https://$(env:APP_HOST)/callback"],
       "webOrigins": [],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "https://${APP_HOST}/"
+        "post.logout.redirect.uris": "https://$(env:APP_HOST)/"
       },
       "defaultClientScopes": ["basic", "profile", "email"],
       "optionalClientScopes": ["games:read", "games:write"]
@@ -73,6 +73,7 @@
       "optionalClientScopes": []
     }
   ],
+  "scopeMappings": [{ "client": "game-tracker-web", "roles": ["game-admin"] }],
   "clientScopeMappings": {
     "account": [{ "client": "account-console", "roles": ["manage-account", "view-groups"] }]
   },
@@ -88,6 +89,7 @@
           "client": { "account": ["view-profile", "manage-account"] }
         }
       },
+      { "name": "game-admin", "description": "Manage the shared list of games" },
       { "name": "offline_access", "description": "${role_offline-access}" },
       { "name": "uma_authorization", "description": "${role_uma_authorization}" }
     ],
@@ -147,6 +149,18 @@
           "protocolMapper": "oidc-audience-mapper",
           "config": {
             "included.custom.audience": "game-tracker-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
             "access.token.claim": "true",
             "id.token.claim": "false"
           }

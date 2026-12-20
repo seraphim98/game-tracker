@@ -26,12 +26,12 @@ func handle(t *testing.T, handler gin.HandlerFunc) (*httptest.ResponseRecorder, 
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := gin.New()
-	r.Use(logging.Requests(logger), logging.Panics())
-	r.GET("/", handler)
+	router := gin.New()
+	router.Use(logging.Requests(logger), logging.Panics())
+	router.GET("/", handler)
 	w := httptest.NewRecorder()
 
-	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/", nil))
+	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/", nil))
 
 	var entry map[string]any
 	if err := json.Unmarshal(logs.Bytes(), &entry); err != nil {

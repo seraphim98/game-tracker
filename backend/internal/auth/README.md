@@ -1,12 +1,16 @@
 # auth
 
-Works out who is making a request from the access token they send. It doesn't decide what they can do.
+Works out who is making a request from the access token they send, and what that token lets the app do. It doesn't decide whose data they can use.
 
 ## Flow
 
 1. `RequireUser` reads the token from the `Authorization: Bearer <token>` header.
 2. `Verifier.Verify` checks the token and returns a `User`.
 3. Handlers get that user from `CurrentUser`. It panics on a route without `RequireUser`, so a missing check can't go unnoticed.
+4. `RequireScope` rejects the request with a 403 if the token doesn't carry the scope the route needs.
+5. `RequireRole` does the same for a role, read from the token's `roles` claim.
+
+Roles are fixed when a token is issued. Taking a role away takes effect when the token expires, after 5 minutes at most.
 
 A missing or bad token gets a 401. The response doesn't say why; the reason is in the request's log line.
 

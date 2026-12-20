@@ -14,9 +14,11 @@ Read `README.md` first. It has the plan, architecture, authorisation rules and t
 
 - Put each type in a file named after it, with the functions and methods that belong to it. Don't collect unrelated types in a `types.go`.
 - Go tests sit next to the code they test.
+- Use descriptive variable names. One-letter names are only for Go's usual conventions, such as `c` (Gin context), `w` and `r` (HTTP response and request), `t` (test), `i` (index) and method receivers.
 - Prefer an established library over hand-written parsing or security logic, even when the hand-written version is short.
 - Keep code comments to a minimal. If I can't understand the code without comments it should be rewritten.
 - Document in the folder the core logic. I don't want documentation that is mostly just discussions we have had outside of the root README.
+- Blank lines after closing `}`
 
 ## Security rules
 
@@ -40,4 +42,4 @@ Docker isn't available in the devcontainer. Ask me to run these from Windows, in
 
 Never suggest `--remove-orphans`: it would delete the devcontainer.
 
-`keycloak/realm.json` and `db/init` are only read when the database is empty, so editing them doesn't change a running setup.
+`keycloak/realm.json` is applied on every `docker compose up`, so change Keycloak's settings there, not in the console. `db/init` is only read when the database is empty, so editing it doesn't change a running setup.

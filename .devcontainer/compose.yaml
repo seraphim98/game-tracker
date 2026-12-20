@@ -13,7 +13,29 @@ services:
       - .:/workspaces/game-tracker
       - dev-claude:/home/dev/.claude
       - dev-go:/home/dev/go
-    networks: [edge, data]
+    networks: [edge, data, test]
+    environment:
+      TEST_DATABASE_URL: postgres://postgres:test@test-db:5432/postgres
+    depends_on:
+      test-db:
+        condition: service_healthy
+
+  # Only for Go tests. Kept in memory, so it starts empty each time.
+  test-db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_PASSWORD: test
+    tmpfs: [/var/lib/postgresql]
+    networks: [test]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+networks:
+  test:
+    internal: true
 
 volumes:
   dev-claude:
