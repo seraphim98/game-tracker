@@ -1,0 +1,8 @@
+.profile {
+  padding: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+}
+
+.profile:hover {
+  background: var(--mantine-color-default-hover);
+}

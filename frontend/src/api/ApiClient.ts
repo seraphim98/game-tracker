@@ -3,6 +3,7 @@ import type { CatalogueGame } from './CatalogueGame';
 import type { Game } from './Game';
 import type { Playthrough } from './Playthrough';
 import type { PlaythroughInput } from './PlaythroughInput';
+import type { Profile } from './Profile';
 
 export class ApiClient {
   private readonly getAccessToken: () => Promise<string>;
@@ -43,6 +44,14 @@ export class ApiClient {
 
   addFromCatalogue(igdbId: number): Promise<Game> {
     return this.read('POST', `/catalogue/${igdbId}`);
+  }
+
+  getProfile(): Promise<Profile> {
+    return this.read('GET', '/profile');
+  }
+
+  updateProfile(profile: Profile): Promise<Profile> {
+    return this.read('PUT', '/profile', profile);
   }
 
   private async read<Reply>(method: string, path: string, body?: unknown): Promise<Reply> {

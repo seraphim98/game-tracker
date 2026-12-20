@@ -72,6 +72,17 @@ describe('ApiClient', () => {
     expect(sentRequest()).toMatchObject({ url: '/api/catalogue/740', method: 'POST' });
   });
 
+  it('reads and replaces the profile', async () => {
+    fetchMock.mockImplementation(async () => Response.json({ picture: 'ghost' }));
+
+    expect(await api.getProfile()).toEqual({ picture: 'ghost' });
+    expect(await api.updateProfile({ picture: 'ghost' })).toEqual({ picture: 'ghost' });
+    expect(fetchMock.mock.calls.map(([url, options]) => [url, options?.method])).toEqual([
+      ['/api/profile', 'GET'],
+      ['/api/profile', 'PUT'],
+    ]);
+  });
+
   it("reports the API's own error message", async () => {
     fetchMock.mockResolvedValue(Response.json({ error: 'not found' }, { status: 404 }));
 

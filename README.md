@@ -233,9 +233,9 @@ Automated builds (CI) are also left until then. They will need a Postgres for th
 | Local CA and router-provided name | Free, and nothing about the network is published | A real domain with public certificates: no setup on each device, but a yearly cost and a public record of the name |
 | keycloak-config-cli | Keycloak's settings are kept in Git and applied every time | Terraform: better suited to AWS, but needs a state file, and Cognito would need its own definitions anyway |
 | IGDB | Has names, series, publishers and covers for games on every platform, and encourages storing them | SteamGridDB: art only. SteamDB: no API |
+| Accounts created by hand | Only a few people at home need one, and Keycloak can't check email addresses without a mail server | Open sign-up: to be reconsidered for AWS, with verified email addresses |
 | Docker Compose | Enough for a few containers on one PC | Kubernetes: built for problems this project doesn't have |
 
 ## Open questions
 
 - **Sharing:** how does an owner pick who to share with, such as by email or an invite link?
-- **Accounts:** can people register themselves, or are accounts created by hand?

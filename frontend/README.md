@@ -6,7 +6,8 @@ The React app. It logs people in, shows their playthroughs, and adds, edits and 
 |---|---|
 | `src/auth` | Logging in and out, and keeping the access token current |
 | `src/api` | `ApiClient`, which makes every request, and the types it sends and receives |
-| `src/layout` | The header, side menu and profile |
+| `src/layout` | The header and side menu |
+| `src/profile` | The person's name, picture and account links. `pictures.ts` is the set to choose from |
 | `src/games` | Finding and picking a game |
 | `src/playthroughs` | The list, its search and grouping, and the details and form |
 | `src/testing` | Sample data and a pretend API for tests |
@@ -24,6 +25,10 @@ The React app. It logs people in, shows their playthroughs, and adds, edits and 
 `/callback` is opened by both the page and the hidden frame. `main.tsx` tells them apart: in a frame, it only hands the reply to the page that opened it.
 
 Tokens are only in memory, so a reload loses them and step 1 gets new ones. The PKCE verifier has to survive the trip to the login page, so it is in `sessionStorage`.
+
+### Account screens
+
+"Edit details" and "Change password" in the account settings are login requests that name a Keycloak screen to show. Keycloak returns to `/callback` afterwards, so the new name arrives in fresh tokens. Keycloak's full account page isn't used, because it logs in again each time it loads, which traps the browser's Back button.
 
 ### Renewal
 

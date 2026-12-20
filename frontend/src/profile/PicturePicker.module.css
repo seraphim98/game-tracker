@@ -1,0 +1,15 @@
+.option {
+  display: flex;
+  justify-content: center;
+  padding: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+  border: 2px solid transparent;
+}
+
+.option:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.option[aria-pressed='true'] {
+  border-color: var(--mantine-primary-color-filled);
+}
