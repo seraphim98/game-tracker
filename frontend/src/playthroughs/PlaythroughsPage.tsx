@@ -1,22 +1,17 @@
 import { Alert, Button, Group, Loader, Modal, Stack, Text, Title } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { useApi } from '../api/ApiContext';
 import { PlaythroughDetails } from './PlaythroughDetails';
 import { PlaythroughForm } from './PlaythroughForm';
 import { PlaythroughList } from './PlaythroughList';
+import { usePlaythroughs } from './usePlaythroughs';
 
 export function PlaythroughsPage() {
-  const api = useApi();
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const { data, error, isPending } = useQuery({
-    queryKey: ['playthroughs'],
-    queryFn: () => api.listPlaythroughs(),
-  });
+  const { data, error, isPending } = usePlaythroughs();
 
   const opened = data?.find(({ id }) => id === openId);
 

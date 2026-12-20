@@ -75,6 +75,20 @@ describe('App', () => {
     expect(window.location.href).toBe('https://games.test/');
   });
 
+  it('keeps its address after a reload, and can go back between pages', async () => {
+    window.history.replaceState({}, '', '/stats');
+    await loginManager.storeUser(someone);
+    renderApp();
+    expect(await screen.findByRole('heading', { name: 'Stats' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'My games' }));
+    expect(screen.getByRole('heading', { name: 'My games' })).toBeInTheDocument();
+
+    window.history.back();
+    expect(await screen.findByRole('heading', { name: 'Stats' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/stats');
+  });
+
   it('returns to the login page when the session ends', async () => {
     await loginManager.storeUser(someone);
     renderApp();

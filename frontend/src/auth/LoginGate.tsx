@@ -17,12 +17,6 @@ export function LoginGate({ children }: { children: ReactNode }) {
     }
   }, [auth, shouldResume]);
 
-  useEffect(() => {
-    if (auth.isAuthenticated) {
-      window.history.replaceState({}, '', '/');
-    }
-  }, [auth.isAuthenticated]);
-
   if (auth.isAuthenticated) {
     return children;
   }

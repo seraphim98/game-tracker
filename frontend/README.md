@@ -10,6 +10,7 @@ The React app. It logs people in, shows their playthroughs, and adds, edits and 
 | `src/profile` | The person's name, picture and account links. `pictures.ts` is the set to choose from |
 | `src/games` | Finding and picking a game |
 | `src/playthroughs` | The list, its search and grouping, and the details and form |
+| `src/stats` | The stats page. Each stat is a plain function, shown as bars or a line |
 | `src/testing` | Sample data and a pretend API for tests |
 
 `src/config.ts` names the identity server, the app's ID there, and the scopes it asks for.
@@ -20,7 +21,7 @@ The React app. It logs people in, shows their playthroughs, and adds, edits and 
 
 1. `LoginGate` first tries to log in silently. A hidden frame asks the identity server for a one-time code, using the session cookie from an earlier login.
 2. With no session, `WelcomePage` is shown. Its button goes to the login page, which returns to `/callback` with a code.
-3. The library swaps the code and its PKCE verifier for tokens, and `LoginGate` removes the code from the address bar.
+3. The library swaps the code and its PKCE verifier for tokens, and `AppRoutes` goes to `/`, which removes the code from the address bar.
 
 `/callback` is opened by both the page and the hidden frame. `main.tsx` tells them apart: in a frame, it only hands the reply to the page that opened it.
 
@@ -43,6 +44,10 @@ Typing searches the shared list. IGDB is only asked when Enter or the button is 
 The API sends the whole list, and the browser searches, sorts and groups it. Each of those is a plain function in `src/playthroughs`, applied in that order by `PlaythroughList`.
 
 A year filter matches any year the playthrough touches, so one from December to January is found under both. Year headings use the year it started, or the year it finished if that is all that's known. A series gets its own group once the list has two of its games; the rest are under "Other games".
+
+## Stats
+
+They are worked out in the browser from the list it already has. Games by year and age when played include replays; the others count each game once. A playthrough belongs to the same year as in the list.
 
 ## Serving
 

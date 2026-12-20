@@ -1,12 +1,17 @@
 import { ActionIcon, AppShell, Burger, Group } from '@mantine/core';
 import { useDisclosure, useLocalStorage } from '@mantine/hooks';
-import { IconLayoutGrid, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand } from '@tabler/icons-react';
+import {
+  IconChartLine,
+  IconLayoutGrid,
+  IconLayoutSidebarLeftCollapse,
+  IconLayoutSidebarLeftExpand,
+} from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
 import { ProfileMenu } from '../profile/ProfileMenu';
 import { Brand } from './Brand';
 import { ColourSchemeMenu } from './ColourSchemeMenu';
-import { MenuItem } from './MenuItem';
+import { MenuLink } from './MenuLink';
 import { useIsWideScreen } from './useIsWideScreen';
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -46,7 +51,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </AppShell.Header>
       <AppShell.Navbar p={narrow ? 'xs' : 'md'}>
         <AppShell.Section grow>
-          <MenuItem label="My games" Icon={IconLayoutGrid} narrow={narrow} active onClick={menu.close} />
+          <MenuLink label="My games" Icon={IconLayoutGrid} narrow={narrow} to="/" onClick={menu.close} />
+          <MenuLink label="Stats" Icon={IconChartLine} narrow={narrow} to="/stats" onClick={menu.close} />
         </AppShell.Section>
         <AppShell.Section pt="md" style={{ borderTop: '1px solid var(--app-shell-border-color)' }}>
           <ProfileMenu narrow={narrow} />

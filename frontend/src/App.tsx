@@ -6,10 +6,9 @@ import { AuthProvider } from 'react-oidc-context';
 import { ApiClient } from './api/ApiClient';
 import { ApiContext } from './api/ApiContext';
 import { createQueryClient } from './api/createQueryClient';
+import { AppRoutes } from './AppRoutes';
 import { LoginGate } from './auth/LoginGate';
 import type { LoginManager } from './auth/LoginManager';
-import { AppLayout } from './layout/AppLayout';
-import { PlaythroughsPage } from './playthroughs/PlaythroughsPage';
 import { theme } from './theme';
 
 export function App({ loginManager }: { loginManager: LoginManager }) {
@@ -22,9 +21,7 @@ export function App({ loginManager }: { loginManager: LoginManager }) {
         <QueryClientProvider client={queryClient}>
           <ApiContext value={api}>
             <LoginGate>
-              <AppLayout>
-                <PlaythroughsPage />
-              </AppLayout>
+              <AppRoutes />
             </LoginGate>
           </ApiContext>
         </QueryClientProvider>
