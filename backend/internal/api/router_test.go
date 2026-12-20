@@ -130,7 +130,7 @@ func TestDataRoutesNeedTheRightScope(t *testing.T) {
 		}
 	}
 
-	if checked != 12 {
-		t.Errorf("checked %d routes, want 12", checked)
+	if checked != 14 {
+		t.Errorf("checked %d routes, want 14", checked)
 	}
 }

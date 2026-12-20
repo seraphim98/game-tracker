@@ -46,3 +46,34 @@ func (q *Queries) FindUserID(ctx context.Context, arg FindUserIDParams) (pgtype.
 	err := row.Scan(&id)
 	return id, err
 }
+
+const getPicture = `-- name: GetPicture :one
+SELECT picture FROM users
+WHERE id = $1
+`
+
+func (q *Queries) GetPicture(ctx context.Context, id pgtype.UUID) (pgtype.Text, error) {
+	row := q.db.QueryRow(ctx, getPicture, id)
+	var picture pgtype.Text
+	err := row.Scan(&picture)
+	return picture, err
+}
+
+const setPicture = `-- name: SetPicture :one
+UPDATE users
+SET picture = $2
+WHERE id = $1
+RETURNING picture
+`
+
+type SetPictureParams struct {
+	ID      pgtype.UUID
+	Picture pgtype.Text
+}
+
+func (q *Queries) SetPicture(ctx context.Context, arg SetPictureParams) (pgtype.Text, error) {
+	row := q.db.QueryRow(ctx, setPicture, arg.ID, arg.Picture)
+	var picture pgtype.Text
+	err := row.Scan(&picture)
+	return picture, err
+}

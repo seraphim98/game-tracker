@@ -105,6 +105,7 @@ A scope says what the app may do for someone. A role says what that person may d
 |---|---|
 | `id` | Our own ID, used by every other table |
 | `issuer`, `subject` | The identity server and its ID for this person; unique together |
+| `picture` | Optional; the name of a built-in profile picture |
 
 Game data never refers to a Keycloak ID. Changing identity server means relinking users, not rewriting their games.
 

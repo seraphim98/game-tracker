@@ -31,4 +31,5 @@ type User struct {
 	ID      pgtype.UUID
 	Issuer  string
 	Subject string
+	Picture pgtype.Text
 }
