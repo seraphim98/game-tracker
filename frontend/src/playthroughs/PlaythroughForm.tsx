@@ -1,4 +1,4 @@
-import { Alert, Button, Group, SegmentedControl, Stack, TextInput } from '@mantine/core';
+import { Alert, Button, Group, NumberInput, SegmentedControl, Select, Stack, TextInput } from '@mantine/core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useRef, useState } from 'react';
 
@@ -9,6 +9,8 @@ import { GamePicker } from '../games/GamePicker';
 import { GameSummary } from '../games/GameSummary';
 import { DeleteButton } from './DeleteButton';
 import { earliestYear, isPlayableYear } from './isPlayableYear';
+import { mostHours } from './isValidHours';
+import { platformChoices } from './platformChoices';
 
 interface PlaythroughFormProps {
   /** Leave out to add a new one. */
@@ -27,7 +29,11 @@ export function PlaythroughForm({ playthrough, onDone }: PlaythroughFormProps) {
   const [completedOn, setCompletedOn] = useState(playthrough?.completedOn ?? '');
   const [playedYear, setPlayedYear] = useState(playthrough?.playedYear?.toString() ?? '');
   const [precision, setPrecision] = useState<'dates' | 'year'>(playthrough?.playedYear ? 'year' : 'dates');
+  const [platform, setPlatform] = useState(playthrough?.platform ?? null);
+  const [hours, setHours] = useState<string | number>(playthrough?.hours ?? '');
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  const isSavedGame = playthrough !== undefined && choice?.game.igdbId === playthrough.game.igdbId;
+  const platforms = platformChoices(choice?.game.platforms ?? [], isSavedGame ? playthrough.platform : null);
   const thisYear = new Date().getFullYear();
   const knowsDates = precision === 'dates';
   const datesAreBackwards = startedOn !== '' && completedOn !== '' && completedOn < startedOn;
@@ -43,6 +49,8 @@ export function PlaythroughForm({ playthrough, onDone }: PlaythroughFormProps) {
         startedOn: (knowsDates && startedOn) || null,
         completedOn: (knowsDates && completedOn) || null,
         playedYear: knowsDates || playedYear === '' ? null : Number(playedYear),
+        platform: platform !== null && platforms.includes(platform) ? platform : null,
+        hours: hours === '' ? null : Number(hours),
       };
 
       return playthrough ? api.updatePlaythrough(playthrough.id, input) : api.createPlaythrough(input);
@@ -84,6 +92,7 @@ export function PlaythroughForm({ playthrough, onDone }: PlaythroughFormProps) {
           setStartedOn('');
           setCompletedOn('');
           setPlayedYear('');
+          setHours('');
         },
       });
     }
@@ -125,7 +134,7 @@ export function PlaythroughForm({ playthrough, onDone }: PlaythroughFormProps) {
             />
             <TextInput
               type="date"
-              label="Completed"
+              label="Finished"
               max="9999-12-31"
               value={completedOn}
               onChange={(event) => setCompletedOn(event.currentTarget.value)}
@@ -146,6 +155,29 @@ export function PlaythroughForm({ playthrough, onDone }: PlaythroughFormProps) {
             error={yearIsWrong && playedYear.length >= 4 && `Enter a year from ${earliestYear} to ${thisYear}`}
           />
         )}
+        <Group grow align="flex-start">
+          {platforms.length > 0 && (
+            <Select
+              label="Platform"
+              placeholder="Not set"
+              clearable
+              data={platforms}
+              value={platform !== null && platforms.includes(platform) ? platform : null}
+              onChange={setPlatform}
+            />
+          )}
+          <NumberInput
+            label="Hours played"
+            placeholder="Not set"
+            min={1}
+            max={mostHours}
+            clampBehavior="strict"
+            allowDecimal={false}
+            allowNegative={false}
+            value={hours}
+            onChange={setHours}
+          />
+        </Group>
         {error && <Alert color="red">{error.message}</Alert>}
         <Group justify="space-between">
           {playthrough ? (

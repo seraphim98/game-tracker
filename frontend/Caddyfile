@@ -10,7 +10,7 @@
 	header {
 		# Only our own scripts can run. Mantine needs inline styles, and covers come from IGDB.
 		# The app may frame itself, which is how it resumes a login after a reload.
-		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.igdb.com; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.igdb.com; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 		-Server
 	}
 

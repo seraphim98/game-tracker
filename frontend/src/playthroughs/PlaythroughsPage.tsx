@@ -1,10 +1,10 @@
-import { Alert, Button, Group, Loader, Modal, Stack, Text, Title } from '@mantine/core';
-import { IconPlus } from '@tabler/icons-react';
+import { Alert, Button, Group, Loader, Modal, Text } from '@mantine/core';
 import { useState } from 'react';
 
+import { PageLayout } from '../layout/PageLayout';
+import { Library } from './Library';
 import { PlaythroughDetails } from './PlaythroughDetails';
 import { PlaythroughForm } from './PlaythroughForm';
-import { PlaythroughList } from './PlaythroughList';
 import { usePlaythroughs } from './usePlaythroughs';
 
 export function PlaythroughsPage() {
@@ -21,24 +21,27 @@ export function PlaythroughsPage() {
   };
 
   return (
-    <Stack gap="lg">
-      <Group justify="space-between">
-        <Title order={1} size="h2">
-          My games
-        </Title>
-        <Button leftSection={<IconPlus size={18} />} onClick={() => setAdding(true)}>
-          Add game
-        </Button>
-      </Group>
-
-      {isPending && <Loader aria-label="Loading games" />}
-      {error && (
-        <Alert color="red" title="Your games couldn't be loaded">
-          {error.message}
-        </Alert>
+    <>
+      {data && data.length > 0 ? (
+        <Library playthroughs={data} onOpen={({ id }) => open(id)} onAdd={() => setAdding(true)} />
+      ) : (
+        <PageLayout sidebar={null}>
+          {isPending && <Loader aria-label="Loading games" />}
+          {error && (
+            <Alert color="red" variant="white" title="Your games couldn't be loaded">
+              {error.message}
+            </Alert>
+          )}
+          {data && (
+            <Group>
+              <Text>No games yet. Add the first one you remember playing.</Text>
+              <Button size="md" h={44} onClick={() => setAdding(true)}>
+                Add game
+              </Button>
+            </Group>
+          )}
+        </PageLayout>
       )}
-      {data?.length === 0 && <Text>No games yet. Add the first one you remember playing.</Text>}
-      {data && data.length > 0 && <PlaythroughList playthroughs={data} onOpen={({ id }) => open(id)} />}
 
       <Modal opened={adding} onClose={() => setAdding(false)} title="Add a game">
         <PlaythroughForm onDone={() => setAdding(false)} />
@@ -52,6 +55,6 @@ export function PlaythroughsPage() {
         {opened && editing && <PlaythroughForm playthrough={opened} onDone={() => setEditing(false)} />}
         {opened && !editing && <PlaythroughDetails playthrough={opened} onEdit={() => setEditing(true)} />}
       </Modal>
-    </Stack>
+    </>
   );
 }

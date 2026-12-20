@@ -1,0 +1,17 @@
+.text {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bar {
+  display: block;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--colour-green);
+}
+
+.bar[data-faded] {
+  background: var(--colour-green-faded);
+}

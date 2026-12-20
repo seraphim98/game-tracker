@@ -1,19 +1,18 @@
 import type { Playthrough } from '../api/Playthrough';
-import type { ListOptions } from './ListOptions';
+import type { LibraryOptions } from './LibraryOptions';
 import { playthroughStatus } from './playthroughStatus';
-import { playthroughYears } from './playthroughYears';
 
 export function filterPlaythroughs(
   playthroughs: Playthrough[],
-  { search, status, year }: Pick<ListOptions, 'search' | 'status' | 'year'>,
+  { search, genre, status }: Pick<LibraryOptions, 'search' | 'genre' | 'status'>,
 ): Playthrough[] {
   const wanted = simplify(search.trim());
 
   return playthroughs.filter(
     (playthrough) =>
       simplify(`${playthrough.game.name}\n${playthrough.game.series ?? ''}`).includes(wanted) &&
-      (status === null || playthroughStatus(playthrough) === status) &&
-      (year === null || playthroughYears(playthrough).includes(year)),
+      (genre === null || playthrough.game.genres.includes(genre)) &&
+      (status === 'any' || playthroughStatus(playthrough) === status),
   );
 }
 

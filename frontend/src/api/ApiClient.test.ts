@@ -32,7 +32,7 @@ describe('ApiClient', () => {
   });
 
   it('sends a new playthrough as JSON', async () => {
-    const input = { gameId: 'a-game', startedOn: '2024-01-05', completedOn: null, playedYear: null };
+    const input = { gameId: 'a-game', startedOn: '2024-01-05', completedOn: null, playedYear: null, platform: null, hours: 12 };
     fetchMock.mockResolvedValue(Response.json({ id: 'new' }, { status: 201 }));
 
     expect(await api.createPlaythrough(input)).toEqual({ id: 'new' });
@@ -43,7 +43,7 @@ describe('ApiClient', () => {
   it('replaces a playthrough', async () => {
     fetchMock.mockResolvedValue(Response.json({ id: 'p1' }));
 
-    await api.updatePlaythrough('p1', { gameId: 'a-game', startedOn: null, completedOn: null, playedYear: null });
+    await api.updatePlaythrough('p1', { gameId: 'a-game', startedOn: null, completedOn: null, playedYear: null, platform: null, hours: 12 });
     expect(sentRequest()).toMatchObject({ url: '/api/playthroughs/p1', method: 'PUT' });
   });
 

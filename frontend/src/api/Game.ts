@@ -7,4 +7,5 @@ export interface Game {
   releaseYear: number | null;
   coverUrl: string | null;
   genres: string[];
+  platforms: string[];
 }

@@ -1,0 +1,13 @@
+.headline {
+  max-width: 15em;
+  margin: 0 0 40px;
+  font-size: 44px;
+  line-height: 1.05;
+  overflow-wrap: break-word;
+}
+
+.pies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 44px 40px;
+}

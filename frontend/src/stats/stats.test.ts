@@ -1,121 +1,87 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Game } from '../api/Game';
 import type { Playthrough } from '../api/Playthrough';
 import { playthroughOf } from '../testing/samples';
-import { ageWhenPlayed } from './ageWhenPlayed';
 import type { Count } from './Count';
-import { countDifferentGames } from './countDifferentGames';
-import { gamesByReleaseDecade } from './gamesByReleaseDecade';
-import { headlines } from './headlines';
-import { playthroughsByYear } from './playthroughsByYear';
+import { headline } from './headline';
+import { largestSlices } from './largestSlices';
+import { lengthSlices } from './lengthSlices';
+import { totalsByLabel } from './totalsByLabel';
 
-function played(name: string, year: number | null, details: Partial<Game> = {}): Playthrough {
-  const playthrough = playthroughOf(name, { playedYear: year });
-  return { ...playthrough, game: { ...playthrough.game, ...details } };
+function game(name: string, genres: string[], hours: number | null = null): Playthrough {
+  const playthrough = playthroughOf(name, { hours });
+  return { ...playthrough, game: { ...playthrough.game, genres } };
 }
 
+const genresOf = ({ game }: Playthrough) => game.genres;
 const pairs = (counts: Count[]) => counts.map(({ label, count }) => [label, count]);
 
-describe('countDifferentGames', () => {
-  it('counts each game once under each label, most first, then by name', () => {
-    const list = [
-      played('Halo', 2020, { genres: ['Shooter'] }),
-      played('Halo', 2021, { genres: ['Shooter'] }),
-      played('Portal', 2020, { genres: ['Shooter', 'Puzzle'] }),
-      played('Forza', 2020, { genres: ['Racing'] }),
-      played('Unknown', 2020, { genres: [] }),
-    ];
+describe('totalsByLabel', () => {
+  it('adds up each label, largest first, then by name, without zeros', () => {
+    const list = [game('Halo', ['Shooter'], 10), game('Portal', ['Shooter', 'Puzzle'], 5), game('Forza', ['Racing'])];
 
-    expect(pairs(countDifferentGames(list, ({ genres }) => genres))).toEqual([
+    expect(pairs(totalsByLabel(list, genresOf, () => 1))).toEqual([
       ['Shooter', 2],
       ['Puzzle', 1],
       ['Racing', 1],
     ]);
-  });
-});
-
-describe('playthroughsByYear', () => {
-  it('counts replays, shows empty years as zero, and leaves out unknown years', () => {
-    const list = [
-      played('Halo', 2022),
-      played('Halo', 2019),
-      playthroughOf('Reach', { startedOn: '2019-12-30', completedOn: '2020-01-02' }),
-      played('Undated', null),
-    ];
-
-    expect(pairs(playthroughsByYear(list))).toEqual([
-      ['2019', 2],
-      ['2020', 0],
-      ['2021', 0],
-      ['2022', 1],
-    ]);
-  });
-
-  it('is empty without any years', () => {
-    expect(playthroughsByYear([played('Undated', null)])).toEqual([]);
-  });
-});
-
-describe('gamesByReleaseDecade', () => {
-  it('counts different games, with empty decades as zero', () => {
-    const list = [
-      played('Tetris', 2020, { releaseYear: 1989 }),
-      played('Tetris', 2021, { releaseYear: 1989 }),
-      played('Halo', 2020, { releaseYear: 2001 }),
-      played('Portal', 2020, { releaseYear: 2000 }),
-      played('Unknown', 2020, { releaseYear: null }),
-    ];
-
-    expect(pairs(gamesByReleaseDecade(list))).toEqual([
-      ['1980s', 1],
-      ['1990s', 0],
-      ['2000s', 2],
+    expect(pairs(totalsByLabel(list, genresOf, ({ hours }) => hours ?? 0))).toEqual([
+      ['Shooter', 15],
+      ['Puzzle', 5],
     ]);
   });
 });
 
-describe('ageWhenPlayed', () => {
+describe('largestSlices', () => {
+  it('shows four labels as they are', () => {
+    const list = ['A', 'B', 'C', 'D'].map((genre) => game(genre, [genre]));
+    expect(pairs(largestSlices(list, genresOf))).toEqual([
+      ['A', 1],
+      ['B', 1],
+      ['C', 1],
+      ['D', 1],
+    ]);
+  });
+
+  it('combines the rest past four, counting each game once', () => {
+    const list = [
+      game('1', ['A', 'B', 'C']),
+      game('2', ['A', 'B', 'C']),
+      game('3', ['A', 'D', 'E']),
+      game('4', ['E']),
+    ];
+    list.push(game('5', ['A', 'B', 'C']));
+
+    expect(pairs(largestSlices(list, genresOf))).toEqual([
+      ['A', 4],
+      ['B', 3],
+      ['C', 3],
+      ['Everything else', 2],
+    ]);
+  });
+});
+
+describe('lengthSlices', () => {
   it.each([
-    [2009, 'Year of release'],
-    [2010, 'Year of release'],
-    [2011, '1–2 years'],
-    [2012, '1–2 years'],
-    [2013, '3–5 years'],
-    [2015, '3–5 years'],
-    [2016, '6–10 years'],
-    [2020, '6–10 years'],
-    [2021, 'Over 10 years'],
-  ])('puts a 2010 game played in %i under %s', (year, expected) => {
-    const counts = ageWhenPlayed([played('Reach', year, { releaseYear: 2010 })]);
-    expect(counts.filter(({ count }) => count > 0)).toEqual([{ label: expected, count: 1 }]);
-  });
-
-  it('leaves out games with an unknown year', () => {
-    const list = [played('Undated', null), played('Unreleased', 2020, { releaseYear: null })];
-    expect(ageWhenPlayed(list).every(({ count }) => count === 0)).toBe(true);
+    [9, 'Under 10 hours'],
+    [10, '10 to 29 hours'],
+    [29, '10 to 29 hours'],
+    [30, '30 to 49 hours'],
+    [49, '30 to 49 hours'],
+    [50, '50 or more'],
+  ])('puts %i hours under %s', (hours, expected) => {
+    const slices = lengthSlices([game('Halo', [], hours), game('Unknown', [])]);
+    expect(slices).toHaveLength(4);
+    expect(slices.filter(({ count }) => count > 0)).toEqual([{ label: expected, count: 1 }]);
   });
 });
 
-describe('headlines', () => {
-  it('counts games, replays and what is being played, and finds the latest busiest year', () => {
-    const list = [
-      played('Halo', 2019),
-      played('Halo', 2021),
-      played('Portal', 2021),
-      played('Celeste', 2019),
-      playthroughOf('Hades', { startedOn: '2023-01-01' }),
-    ];
-
-    expect(headlines(list)).toEqual({
-      games: 4,
-      replays: 1,
-      playing: 1,
-      busiestYear: { label: '2021', count: 2 },
-    });
-  });
-
-  it('has no busiest year without dates', () => {
-    expect(headlines([played('Undated', null)]).busiestYear).toBeNull();
+describe('headline', () => {
+  it.each([
+    ['hours', [game('Halo', ['Shooter'], 30), game('Portal', ['Puzzle'], 60)], 'Puzzle took 67% of your hours'],
+    ['genres but no hours', [game('Halo', ['Shooter'])], 'Shooter is your most played genre'],
+    ['neither', [game('Halo', [])], 'Your stats'],
+  ])('works with %s', (_name, list, expected) => {
+    expect(headline(list)).toBe(expected);
   });
 });

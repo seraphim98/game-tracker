@@ -17,6 +17,7 @@ type Game struct {
 	ReleaseYear pgtype.Int4
 	CoverUrl    pgtype.Text
 	Genres      []string
+	Platforms   []string
 }
 
 type Playthrough struct {
@@ -26,6 +27,8 @@ type Playthrough struct {
 	CompletedOn pgtype.Date
 	GameID      pgtype.UUID
 	PlayedYear  pgtype.Int4
+	Platform    pgtype.Text
+	Hours       pgtype.Int4
 }
 
 type User struct {

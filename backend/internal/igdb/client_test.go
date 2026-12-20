@@ -28,6 +28,7 @@ func TestSearchReadsEveryDetail(t *testing.T) {
 		ReleaseYear: 2001,
 		CoverURL:    "https://images.igdb.com/igdb/image/upload/t_cover_big/co2r2r.jpg",
 		Genres:      []string{"Shooter", "Adventure"},
+		Platforms:   []string{"Xbox", "PC (Microsoft Windows)"},
 	}}
 	if err != nil || !reflect.DeepEqual(found, want) {
 		t.Errorf("got %+v, error %v", found, err)
@@ -40,7 +41,7 @@ func TestMissingDetailsAreEmpty(t *testing.T) {
 
 	found, err := igdb.NewClient(server.Config).Game(t.Context(), 1)
 
-	if want := (igdb.Game{ID: 1, Name: "Homebrew", Series: "Only a collection", Genres: []string{}}); err != nil || !reflect.DeepEqual(found, want) {
+	if want := (igdb.Game{ID: 1, Name: "Homebrew", Series: "Only a collection", Genres: []string{}, Platforms: []string{}}); err != nil || !reflect.DeepEqual(found, want) {
 		t.Errorf("got %+v, error %v", found, err)
 	}
 }

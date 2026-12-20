@@ -10,17 +10,28 @@ import { renderWithApi } from '../testing/renderWithApi';
 import { ProfileMenu } from './ProfileMenu';
 
 const signinRedirect = vi.fn<AuthContextProps['signinRedirect']>();
-const loggedIn = { user: { profile: { name: 'Sam Example', email: 'sam@example.com' } }, signinRedirect } as unknown as AuthContextProps;
+const signoutRedirect = vi.fn<AuthContextProps['signoutRedirect']>();
+const loggedIn = {
+  user: { profile: { name: 'Sam Example', email: 'sam@example.com' } },
+  signinRedirect,
+  signoutRedirect,
+} as unknown as AuthContextProps;
 
 const renderMenu = (api: ApiClient) =>
   renderWithApi(
     <AuthContext value={loggedIn}>
-      <ProfileMenu narrow={false} />
+      <ProfileMenu />
     </AuthContext>,
     api,
   );
 
-const profileButton = () => screen.getByTitle('Change picture');
+const profileButton = () => screen.getByRole('button', { name: 'Your menu' });
+
+async function chooseFromMenu(item: string) {
+  await userEvent.click(profileButton());
+  await userEvent.click(await screen.findByRole('menuitem', { name: item }));
+}
+
 const shownPicture = () => profileButton().querySelector('[data-picture]')?.getAttribute('data-picture');
 
 describe('ProfileMenu', () => {
@@ -30,10 +41,17 @@ describe('ProfileMenu', () => {
   ])('%s in account settings opens the identity server', async (label, action) => {
     renderMenu(fakeApi());
 
-    await userEvent.click(screen.getByRole('button', { name: 'Account settings' }));
+    await chooseFromMenu('Account settings');
     expect(await screen.findByText('sam@example.com')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: label }));
     expect(signinRedirect).toHaveBeenLastCalledWith({ extraQueryParams: { kc_action: action } });
+  });
+
+  it('logs out', async () => {
+    renderMenu(fakeApi());
+
+    await chooseFromMenu('Log out');
+    expect(signoutRedirect).toHaveBeenCalledOnce();
   });
 
   it('shows the saved picture', async () => {
@@ -59,7 +77,7 @@ describe('ProfileMenu', () => {
     api.updateProfile.mockResolvedValue({ picture: 'robot' });
     renderMenu(api);
 
-    await userEvent.click(profileButton());
+    await chooseFromMenu('Change picture');
     expect(await screen.findByRole('button', { name: 'My initials' })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'robot' }));
 
@@ -75,7 +93,7 @@ describe('ProfileMenu', () => {
     renderMenu(api);
     await waitFor(() => expect(shownPicture()).toBe('cat'));
 
-    await userEvent.click(profileButton());
+    await chooseFromMenu('Change picture');
     await userEvent.click(await screen.findByRole('button', { name: 'My initials' }));
     await waitFor(() => expect(shownPicture()).toBeUndefined());
     expect(api.updateProfile).toHaveBeenCalledWith({ picture: null });
@@ -88,7 +106,7 @@ describe('ProfileMenu', () => {
     renderMenu(api);
     await waitFor(() => expect(shownPicture()).toBe('cat'));
 
-    await userEvent.click(profileButton());
+    await chooseFromMenu('Change picture');
     await userEvent.click(await screen.findByRole('button', { name: 'robot' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('something went wrong');
     expect(shownPicture()).toBe('cat');

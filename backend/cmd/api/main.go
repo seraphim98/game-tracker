@@ -61,19 +61,19 @@ func run() error {
 
 	slog.Info("api listening", "address", address, "issuer", cfg.Issuer)
 	gameQueries, igdbClient := queries.New(pool), igdb.NewClient(igdbConfig)
-	go fillGenres(untilStopped, gameQueries, igdbClient)
+	go fillDetails(untilStopped, gameQueries, igdbClient)
 
 	verifier := auth.NewVerifier(context.Background(), cfg)
 	return serve(untilStopped, listener, newServer(api.NewRouter(logger, verifier, gameQueries, igdbClient)))
 }
 
-func fillGenres(ctx context.Context, database *queries.Queries, client *igdb.Client) {
-	filled, err := catalogue.FillGenres(ctx, database, client)
+func fillDetails(ctx context.Context, database *queries.Queries, client *igdb.Client) {
+	filled, err := catalogue.FillDetails(ctx, database, client)
 	if err != nil {
-		slog.Warn("some games still have no genres", "error", err)
+		slog.Warn("some games still have no genres or platforms", "error", err)
 	}
 
 	if filled > 0 {
-		slog.Info("genres filled in", "games", filled)
+		slog.Info("genres and platforms filled in", "games", filled)
 	}
 }

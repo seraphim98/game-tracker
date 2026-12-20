@@ -6,10 +6,10 @@ interface ProfilePictureProps {
   picture: string | null;
   /** Shown as initials when there is no picture. */
   personName: string;
-  size?: 'md' | 'lg';
+  size?: 32 | 'lg';
 }
 
-export function ProfilePicture({ picture, personName, size = 'md' }: ProfilePictureProps) {
+export function ProfilePicture({ picture, personName, size = 32 }: ProfilePictureProps) {
   const chosen = pictures.find(({ name }) => name === picture);
 
   if (chosen === undefined) {

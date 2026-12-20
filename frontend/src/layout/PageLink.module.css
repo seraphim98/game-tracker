@@ -1,0 +1,17 @@
+.link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 8px;
+  background: var(--colour-linen-dark);
+  color: var(--colour-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link[aria-current='page'] {
+  background: var(--colour-ink);
+  color: var(--colour-linen);
+}

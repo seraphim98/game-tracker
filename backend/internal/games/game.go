@@ -12,6 +12,7 @@ type Game struct {
 	ReleaseYear pgtype.Int4 `json:"releaseYear"`
 	CoverURL    pgtype.Text `json:"coverUrl"`
 	Genres      []string    `json:"genres"`
+	Platforms   []string    `json:"platforms"`
 	Name        string      `json:"name"`
 	Series      pgtype.Text `json:"series"`
 	Publisher   pgtype.Text `json:"publisher"`
@@ -24,6 +25,7 @@ func NewGame(row queries.Game) Game {
 		ReleaseYear: row.ReleaseYear,
 		CoverURL:    row.CoverUrl,
 		Genres:      append([]string{}, row.Genres...),
+		Platforms:   append([]string{}, row.Platforms...),
 		Name:        row.Name,
 		Series:      row.Series,
 		Publisher:   row.Publisher,

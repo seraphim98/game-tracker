@@ -3,7 +3,8 @@ import { IconPencil } from '@tabler/icons-react';
 
 import type { Playthrough } from '../api/Playthrough';
 import { CoverArt } from '../games/CoverArt';
-import { StatusBadge } from './StatusBadge';
+import { PlayingTag } from './PlayingTag';
+import { playthroughStatus } from './playthroughStatus';
 import { WhenPlayed } from './WhenPlayed';
 
 interface PlaythroughDetailsProps {
@@ -18,6 +19,8 @@ export function PlaythroughDetails({ playthrough, onEdit }: PlaythroughDetailsPr
     { label: 'Series', value: game.series },
     { label: 'Publisher', value: game.publisher },
     { label: 'Genres', value: game.genres.join(', ') },
+    { label: 'Platform', value: playthrough.platform },
+    { label: 'Hours played', value: playthrough.hours },
   ].filter(({ value }) => value !== null && value !== '');
 
   return (
@@ -40,8 +43,8 @@ export function PlaythroughDetails({ playthrough, onEdit }: PlaythroughDetailsPr
           ))}
         </div>
         <Stack gap="xs" align="flex-start">
-          <StatusBadge playthrough={playthrough} />
-          <WhenPlayed playthrough={playthrough} size="sm" />
+          {playthroughStatus(playthrough) === 'playing' && <PlayingTag />}
+          <WhenPlayed playthrough={playthrough} />
         </Stack>
         <Button leftSection={<IconPencil size={16} />} onClick={onEdit} data-autofocus style={{ alignSelf: 'flex-start' }}>
           Edit

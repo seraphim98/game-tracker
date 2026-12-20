@@ -9,7 +9,7 @@ import (
 	"game-tracker/backend/internal/igdb/igdbtest"
 )
 
-const savedHalo = `"igdbId":740,"releaseYear":2001,"coverUrl":"https://images.igdb.com/igdb/image/upload/t_cover_big/co2r2r.jpg","genres":["Shooter","Adventure"],` +
+const savedHalo = `"igdbId":740,"releaseYear":2001,"coverUrl":"https://images.igdb.com/igdb/image/upload/t_cover_big/co2r2r.jpg","genres":["Shooter","Adventure"],"platforms":["Xbox","PC (Microsoft Windows)"],` +
 	`"name":"Halo: Combat Evolved","series":"Halo","publisher":"Microsoft Game Studios"}`
 
 type game struct{ ID, Name string }

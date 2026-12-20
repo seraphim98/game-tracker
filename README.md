@@ -2,7 +2,17 @@
 
 A web app for recording the games I've played, with when I started and finished each one. It replaces a list kept in a note.
 
-**Status: step 4 of 5 is finished.** HTTPS, Keycloak login and the devcontainer work on this PC, though logging in from a phone is still to be checked. The API runs behind Caddy and checks tokens and stores each person's playthroughs privately, using a list of games shared by everyone. The React app is in use, and the old note has been moved into it.
+**Status: steps 1 to 4 of 5 are built, and the app is in use.** People log in through Keycloak and keep a private list of playthroughs, with dates, platform and hours. There is a library with search and filters, a stats page, and a page for filling in hours and platforms quickly. The old note has been moved in. See [What's left](#whats-left) for the rest.
+
+## Where to find things
+
+| Document | Covers |
+|---|---|
+| This file | The plan, architecture, authorisation rules, setup and decisions |
+| `CLAUDE.md` | Rules for working on the code |
+| [`backend/README.md`](backend/README.md) | How the API is laid out, and how to add an endpoint. Most packages have their own README |
+| [`frontend/README.md`](frontend/README.md) | How the React app is laid out, its login, library and stats |
+| [`frontend/design/DESIGN.md`](frontend/design/DESIGN.md) | The rules for how the app looks, with mockups |
 
 ## Goals
 
@@ -13,8 +23,8 @@ A web app for recording the games I've played, with when I started and finished 
 
 ### Not in the first version
 
-- Reviews and ratings (planned later; each will belong to one user and one game)
-- Importing the existing note (entries will be retyped through the app)
+- Reviews and ratings (see [What's left](#whats-left))
+- Importing the old note automatically (it was retyped through the app)
 - Editing someone else's list, or sharing single games
 - Admin features, apart from managing the shared list of games
 - The AWS deployment itself
@@ -117,7 +127,7 @@ Game data never refers to a Keycloak ID. Changing identity server means relinkin
 | `name` | Required; not unique, as different games can share a name |
 | `series`, `publisher` | Optional, for grouping |
 | `igdb_id` | Unique; empty for games an admin added by hand |
-| `genres` | A list from IGDB; empty until IGDB has been asked, which happens when the API starts |
+| `genres`, `platforms` | Lists from IGDB; empty until IGDB has been asked, which happens when the API starts |
 | `release_year`, `cover_url` | Optional, copied from IGDB |
 
 **`playthroughs`**: one person playing one game. A replay is another row.
@@ -129,9 +139,11 @@ Game data never refers to a Keycloak ID. Changing identity server means relinkin
 | `game_id` | A game with playthroughs can't be deleted |
 | `started_on` | Optional date |
 | `completed_on` | Optional date; can't be before `started_on` |
-| `played_year` | Optional; used instead of the dates when only the year is known, and shown as completed |
+| `played_year` | Optional; used instead of the dates when only the year is known, and shown as finished |
+| `platform` | Optional; what it was played on |
+| `hours` | Optional; whole hours played, from 1 to 10000 |
 
-**`list_shares`**: gives one user read-only access to another's whole list.
+**`list_shares`** (not built yet, part of step 5): gives one user read-only access to another's whole list.
 
 | Column | Notes |
 |---|---|
@@ -148,6 +160,19 @@ Each step is finished when its check passes.
 | 3 | Games API | Tests show one user can't read, edit or delete another's playthroughs, and only admins can change games |
 | 4 | React login, games list, add/edit form | The old note can be retyped comfortably, several games in a row |
 | 5 | Read-only list sharing | Tests show a viewer can read but not edit, and loses access when the share is removed |
+
+Steps 2 to 4 are finished. Step 1 still needs its check from a phone, and step 5 hasn't been started.
+
+## What's left
+
+| Task | What is known | Still to decide |
+|---|---|---|
+| Read-only list sharing (step 5) | The [rules](#authorisation-what-are-you-allowed-to-do) and the `list_shares` table are planned. A whole list is shared, never single games | How an owner picks who to share with, such as by email or an invite link |
+| Reviews | Each belongs to one user and one game, not to a playthrough, so a replay doesn't need another | Who can read them, whether they have a rating, and how they look |
+| Screens for admins | The API already lets a `game-admin` add, change and delete shared games. The app has no screens for it | How they look |
+| Merging duplicate games | A game added by hand can also exist as an IGDB game | How to pick which to keep, and move its playthroughs |
+| Phone check | Log in and use the app from a phone on the WiFi, including the Back button on iOS | |
+| AWS, and automated builds | See [Moving to AWS](#moving-to-aws) | |
 
 Keycloak's configuration is kept in the repository so it can be rebuilt from scratch. Passwords and other secrets are not.
 
@@ -188,6 +213,17 @@ The API's logs are saved in `logs/api.log`, one JSON object per line. Each reque
 - Show only problems: `Get-Content logs\api.log | ConvertFrom-Json | Where-Object level -ne INFO | Format-List time, level, msg, id, user`
 
 For the other containers, use `docker compose logs -f keycloak` (or `proxy`, or `db`). Those are lost when the container is replaced.
+
+### Backing up the games
+
+Do this before applying a change that adds a migration. From Windows, in the project folder:
+
+```powershell
+docker compose exec db pg_dump -U postgres -Fc -f /tmp/games.dump games
+docker compose cp db:/tmp/games.dump backups/games.dump
+```
+
+The second command replaces any earlier `backups/games.dump`, so change the name to keep both. `backups` is ignored by Git. Keycloak's users are in a separate database, `keycloak`, which is backed up the same way. Restoring a backup hasn't been tried yet.
 
 ### Opening the app to the WiFi
 
@@ -235,8 +271,5 @@ Automated builds (CI) are also left until then. They will need a Postgres for th
 | keycloak-config-cli | Keycloak's settings are kept in Git and applied every time | Terraform: better suited to AWS, but needs a state file, and Cognito would need its own definitions anyway |
 | IGDB | Has names, series, publishers and covers for games on every platform, and encourages storing them | SteamGridDB: art only. SteamDB: no API |
 | Accounts created by hand | Only a few people at home need one, and Keycloak can't check email addresses without a mail server | Open sign-up: to be reconsidered for AWS, with verified email addresses |
+| One fixed look, described in `frontend/design/DESIGN.md` | Covers are loud, so they sit on a dark area and the controls on a light one | Separate light and dark modes: a second version of every screen to design and check |
 | Docker Compose | Enough for a few containers on one PC | Kubernetes: built for problems this project doesn't have |
-
-## Open questions
-
-- **Sharing:** how does an owner pick who to share with, such as by email or an invite link?

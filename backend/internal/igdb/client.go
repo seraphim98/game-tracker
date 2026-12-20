@@ -25,7 +25,7 @@ const (
 	longestWait       = 3 * time.Second
 	requestTimeout    = 5 * time.Second
 
-	fields = "fields name, first_release_date, cover.image_id, franchises.name, collections.name, genres.name, " +
+	fields = "fields name, first_release_date, cover.image_id, franchises.name, collections.name, genres.name, platforms.name, " +
 		"involved_companies.publisher, involved_companies.company.name;"
 	withoutEditionsModsForksOrUpdates = "where version_parent = null & game_type != (5, 12, 14);"
 )

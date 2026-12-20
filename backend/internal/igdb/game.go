@@ -8,4 +8,5 @@ type Game struct {
 	ReleaseYear int      `json:"releaseYear"`
 	CoverURL    string   `json:"coverUrl"`
 	Genres      []string `json:"genres"`
+	Platforms   []string `json:"platforms"`
 }

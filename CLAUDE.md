@@ -2,6 +2,8 @@
 
 Read `README.md` first. It has the plan, architecture, authorisation rules and the reasons behind each choice. Update it when a step is finished or a decision changes.
 
+Follow `frontend/design/DESIGN.md` for how the app looks, and ask me before inventing anything it leaves open.
+
 ## Working with me
 
 - I'm learning authorisation and identity servers through this project. Explain how things work and why as we go.

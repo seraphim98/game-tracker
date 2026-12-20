@@ -1,0 +1,33 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 34px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(56px, 22vw, 88px);
+  line-height: 0.9;
+}
+
+.summary {
+  margin: 12px 0 0;
+  color: var(--colour-muted-on-ink);
+}
+
+.empty {
+  margin: 0;
+  padding: 40px 0;
+}
+
+.series + .series {
+  margin-top: 60px;
+}
+
+.series h2 {
+  margin: 0 0 22px;
+  font-size: 24px;
+}

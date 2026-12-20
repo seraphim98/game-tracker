@@ -11,6 +11,7 @@ export const celeste: Game = {
   releaseYear: 2018,
   coverUrl: 'https://images.igdb.com/celeste.jpg',
   genres: ['Platform', 'Indie'],
+  platforms: ['PC (Microsoft Windows)', 'Nintendo Switch'],
 };
 
 export const halo: CatalogueGame = {
@@ -21,6 +22,7 @@ export const halo: CatalogueGame = {
   releaseYear: 2001,
   coverUrl: '',
   genres: ['Shooter'],
+  platforms: ['Xbox'],
 };
 
 /** A playthrough with no dates, of a game with this name. */
@@ -31,6 +33,8 @@ export function playthroughOf(name: string, changes: Partial<Playthrough> = {}, 
     startedOn: null,
     completedOn: null,
     playedYear: null,
+    platform: null,
+    hours: null,
     ...changes,
   };
 }
@@ -41,4 +45,6 @@ export const completedCeleste: Playthrough = {
   startedOn: '2024-01-05',
   completedOn: '2024-02-10',
   playedYear: null,
+  platform: null,
+  hours: null,
 };

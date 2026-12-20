@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+
+// The default of one second is too short when every test file runs at once.
+configure({ asyncUtilTimeout: 4000 });
 
 afterEach(cleanup);
 

@@ -1,0 +1,78 @@
+.row {
+  display: grid;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--colour-border-ink);
+  grid-template-columns: 45px minmax(0, 1fr);
+  gap: 12px 16px;
+}
+
+.game {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.name {
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.quiet,
+.status {
+  color: var(--colour-muted-on-ink);
+  font-size: 15px;
+}
+
+.fields {
+  display: flex;
+  gap: 12px;
+  grid-column: 1 / -1;
+}
+
+.platform,
+.hours {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--colour-muted-on-ink);
+  border-radius: 8px;
+  background: var(--colour-ink);
+  color: var(--colour-linen);
+  font: inherit;
+  font-size: 16px;
+}
+
+.platform {
+  flex: 1;
+}
+
+.hours {
+  width: 90px;
+}
+
+.hours::placeholder {
+  color: var(--colour-muted-on-ink);
+  opacity: 1;
+}
+
+.status {
+  min-height: 1.5em;
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1100px) {
+  .row {
+    grid-template-columns: 45px minmax(0, 1fr) 340px 170px;
+  }
+
+  .fields,
+  .status {
+    grid-column: auto;
+  }
+
+  .fields {
+    justify-content: flex-end;
+  }
+}
