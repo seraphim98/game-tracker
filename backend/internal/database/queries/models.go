@@ -24,6 +24,7 @@ type Playthrough struct {
 	StartedOn   pgtype.Date
 	CompletedOn pgtype.Date
 	GameID      pgtype.UUID
+	PlayedYear  pgtype.Int4
 }
 
 type User struct {

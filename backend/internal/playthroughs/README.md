@@ -4,17 +4,17 @@ The endpoints for a person's own list: which games they played, and when.
 
 | Request | Scope | Success |
 |---|---|---|
-| `GET /api/playthroughs` | `games:read` | 200 with `{"playthroughs": [...]}`, newest start date first |
+| `GET /api/playthroughs` | `games:read` | 200 with `{"playthroughs": [...]}`, newest first, by start date or year |
 | `GET /api/playthroughs/:id` | `games:read` | 200 |
 | `POST /api/playthroughs` | `games:write` | 201 |
-| `PUT /api/playthroughs/:id` | `games:write` | 200; replaces every field, so a date left out is cleared |
+| `PUT /api/playthroughs/:id` | `games:write` | 200; replaces every field, so a date or year left out is cleared |
 | `DELETE /api/playthroughs/:id` | `games:write` | 204 |
 
 ```json
-{ "gameId": "019b3c1e-...", "startedOn": "2026-01-02", "completedOn": null }
+{ "gameId": "019b3c1e-...", "startedOn": "2026-01-02", "completedOn": null, "playedYear": null }
 ```
 
-`gameId` must be in the shared list of games. Both dates are optional, but `completedOn` can't be before `startedOn`. Replies include the game's details.
+`gameId` must be in the shared list of games. Both dates are optional, but `completedOn` can't be before `startedOn`. When the dates aren't known, `playedYear` (1950 to 2100) can be sent instead, but not with them. Replies include the game's details.
 
 ## Ownership
 

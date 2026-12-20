@@ -12,8 +12,8 @@ import (
 )
 
 const createPlaythrough = `-- name: CreatePlaythrough :one
-INSERT INTO playthroughs (user_id, game_id, started_on, completed_on)
-VALUES ($1, $2, $3, $4)
+INSERT INTO playthroughs (user_id, game_id, started_on, completed_on, played_year)
+VALUES ($1, $2, $3, $4, $5)
 RETURNING id
 `
 
@@ -22,6 +22,7 @@ type CreatePlaythroughParams struct {
 	GameID      pgtype.UUID
 	StartedOn   pgtype.Date
 	CompletedOn pgtype.Date
+	PlayedYear  pgtype.Int4
 }
 
 func (q *Queries) CreatePlaythrough(ctx context.Context, arg CreatePlaythroughParams) (pgtype.UUID, error) {
@@ -30,6 +31,7 @@ func (q *Queries) CreatePlaythrough(ctx context.Context, arg CreatePlaythroughPa
 		arg.GameID,
 		arg.StartedOn,
 		arg.CompletedOn,
+		arg.PlayedYear,
 	)
 	var id pgtype.UUID
 	err := row.Scan(&id)
@@ -55,7 +57,7 @@ func (q *Queries) DeletePlaythrough(ctx context.Context, arg DeletePlaythroughPa
 }
 
 const getPlaythrough = `-- name: GetPlaythrough :one
-SELECT playthroughs.id, playthroughs.user_id, playthroughs.started_on, playthroughs.completed_on, playthroughs.game_id, games.id, games.name, games.series, games.publisher, games.igdb_id, games.release_year, games.cover_url
+SELECT playthroughs.id, playthroughs.user_id, playthroughs.started_on, playthroughs.completed_on, playthroughs.game_id, playthroughs.played_year, games.id, games.name, games.series, games.publisher, games.igdb_id, games.release_year, games.cover_url
 FROM playthroughs
 JOIN games ON games.id = playthroughs.game_id
 WHERE playthroughs.id = $1 AND playthroughs.user_id = $2
@@ -80,6 +82,7 @@ func (q *Queries) GetPlaythrough(ctx context.Context, arg GetPlaythroughParams) 
 		&i.Playthrough.StartedOn,
 		&i.Playthrough.CompletedOn,
 		&i.Playthrough.GameID,
+		&i.Playthrough.PlayedYear,
 		&i.Game.ID,
 		&i.Game.Name,
 		&i.Game.Series,
@@ -92,11 +95,12 @@ func (q *Queries) GetPlaythrough(ctx context.Context, arg GetPlaythroughParams) 
 }
 
 const listPlaythroughs = `-- name: ListPlaythroughs :many
-SELECT playthroughs.id, playthroughs.user_id, playthroughs.started_on, playthroughs.completed_on, playthroughs.game_id, games.id, games.name, games.series, games.publisher, games.igdb_id, games.release_year, games.cover_url
+SELECT playthroughs.id, playthroughs.user_id, playthroughs.started_on, playthroughs.completed_on, playthroughs.game_id, playthroughs.played_year, games.id, games.name, games.series, games.publisher, games.igdb_id, games.release_year, games.cover_url
 FROM playthroughs
 JOIN games ON games.id = playthroughs.game_id
 WHERE playthroughs.user_id = $1
-ORDER BY playthroughs.started_on DESC NULLS LAST, games.name, playthroughs.id
+ORDER BY coalesce(extract(year FROM playthroughs.started_on), playthroughs.played_year) DESC NULLS LAST,
+    playthroughs.started_on DESC NULLS LAST, games.name, playthroughs.id
 `
 
 type ListPlaythroughsRow struct {
@@ -119,6 +123,7 @@ func (q *Queries) ListPlaythroughs(ctx context.Context, userID pgtype.UUID) ([]L
 			&i.Playthrough.StartedOn,
 			&i.Playthrough.CompletedOn,
 			&i.Playthrough.GameID,
+			&i.Playthrough.PlayedYear,
 			&i.Game.ID,
 			&i.Game.Name,
 			&i.Game.Series,
@@ -139,7 +144,7 @@ func (q *Queries) ListPlaythroughs(ctx context.Context, userID pgtype.UUID) ([]L
 
 const updatePlaythrough = `-- name: UpdatePlaythrough :one
 UPDATE playthroughs
-SET game_id = $3, started_on = $4, completed_on = $5
+SET game_id = $3, started_on = $4, completed_on = $5, played_year = $6
 WHERE id = $1 AND user_id = $2
 RETURNING id
 `
@@ -150,6 +155,7 @@ type UpdatePlaythroughParams struct {
 	GameID      pgtype.UUID
 	StartedOn   pgtype.Date
 	CompletedOn pgtype.Date
+	PlayedYear  pgtype.Int4
 }
 
 func (q *Queries) UpdatePlaythrough(ctx context.Context, arg UpdatePlaythroughParams) (pgtype.UUID, error) {
@@ -159,6 +165,7 @@ func (q *Queries) UpdatePlaythrough(ctx context.Context, arg UpdatePlaythroughPa
 		arg.GameID,
 		arg.StartedOn,
 		arg.CompletedOn,
+		arg.PlayedYear,
 	)
 	var id pgtype.UUID
 	err := row.Scan(&id)
