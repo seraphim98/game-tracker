@@ -16,6 +16,7 @@ type playthrough struct {
 	Game        struct{ ID, Name string }
 	StartedOn   *string
 	CompletedOn *string
+	PlayedYear  *int
 }
 
 func playing(gameID string) string {
@@ -144,6 +145,39 @@ func TestNewestPlaythroughsAreListedFirst(t *testing.T) {
 	}
 }
 
+func TestYearsAreListedAmongDates(t *testing.T) {
+	server := apitest.Start(t)
+	admin, alice := server.LogInAdmin(t), server.LogIn(t, "alice")
+	for name, when := range map[string]string{
+		"No date":   `"startedOn":null`,
+		"2019":      `"playedYear":2019`,
+		"June 2020": `"startedOn":"2020-06-01"`,
+		"2021":      `"playedYear":2021`,
+	} {
+		add(t, alice, `{"gameId":"`+apitest.AddGame(t, admin, name)+`",`+when+`}`)
+	}
+
+	if got := names(t, alice); got != "2021,June 2020,2019,No date" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestYearCanReplaceDatesAndBack(t *testing.T) {
+	server := apitest.Start(t)
+	alice, halo := server.LogIn(t, "alice"), apitest.AddGame(t, server.LogInAdmin(t), "Halo")
+	path := add(t, alice, playing(halo))
+
+	got := apitest.Decode[playthrough](t, alice(http.MethodPut, path, `{"gameId":"`+halo+`","playedYear":2019}`), http.StatusOK)
+	if got.PlayedYear == nil || *got.PlayedYear != 2019 || got.StartedOn != nil || got.CompletedOn != nil {
+		t.Errorf("with a year, the playthrough is %+v", got)
+	}
+
+	got = apitest.Decode[playthrough](t, alice(http.MethodPut, path, playing(halo)), http.StatusOK)
+	if got.PlayedYear != nil || got.StartedOn == nil {
+		t.Errorf("with dates, the playthrough is %+v", got)
+	}
+}
+
 func TestReplaysAreSeparatePlaythroughs(t *testing.T) {
 	server := apitest.Start(t)
 	alice, halo := server.LogIn(t, "alice"), apitest.AddGame(t, server.LogInAdmin(t), "Halo")
@@ -173,6 +207,12 @@ func TestInvalidPlaythroughsAreRejected(t *testing.T) {
 		withDates(`"startedOn":"infinity"`),
 		withDates(`"completedOn":"-infinity"`),
 		withDates(`"startedOn":"2026-02-01","completedOn":"2026-01-31"`),
+		withDates(`"playedYear":2019,"startedOn":"2019-01-01"`),
+		withDates(`"playedYear":2019,"completedOn":"2019-01-01"`),
+		withDates(`"playedYear":1949`),
+		withDates(`"playedYear":2101`),
+		withDates(`"playedYear":2019.5`),
+		withDates(`"playedYear":"2019"`),
 	} {
 		for method, target := range map[string]string{http.MethodPost: "/api/playthroughs", http.MethodPut: path} {
 			if w := alice(method, target, body); w.Code != http.StatusBadRequest {
@@ -193,6 +233,8 @@ func TestPartialDatesAreAccepted(t *testing.T) {
 		`"completedOn":"2026-01-31"`,
 		`"startedOn":"2026-01-31","completedOn":"2026-01-31"`,
 		`"startedOn":null`,
+		`"playedYear":1950`,
+		`"playedYear":2100`,
 	} {
 		add(t, alice, `{"gameId":"`+halo+`",`+dates+`}`)
 	}

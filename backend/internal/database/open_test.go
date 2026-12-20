@@ -43,6 +43,7 @@ func TestDatabaseRejectsInvalidRows(t *testing.T) {
 		"unknown owner":            "WITH g AS (INSERT INTO games (name) VALUES ('a') RETURNING id) " + played + "SELECT gen_random_uuid(), id, NULL, NULL FROM g",
 		"unknown game":             setup + played + "SELECT id, gen_random_uuid(), NULL, NULL FROM u",
 		"completed before started": setup + ", g AS (INSERT INTO games (name) VALUES ('a') RETURNING id) " + played + "SELECT u.id, g.id, date '2026-02-01', date '2026-01-01' FROM u, g",
+		"year and dates":           setup + ", g AS (INSERT INTO games (name) VALUES ('a') RETURNING id) INSERT INTO playthroughs (user_id, game_id, started_on, played_year) SELECT u.id, g.id, date '2026-02-01', 2026 FROM u, g",
 	} {
 		if _, err := pool.Exec(t.Context(), sql); err == nil {
 			t.Errorf("%s: want an error", name)

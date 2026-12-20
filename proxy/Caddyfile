@@ -30,8 +30,7 @@ https://{$APP_HOST} {
 		}
 	}
 
-	# Placeholder until step 4.
 	handle {
-		respond "Game Tracker: HTTPS is working. The app isn't built yet."
+		reverse_proxy frontend:8080
 	}
 }

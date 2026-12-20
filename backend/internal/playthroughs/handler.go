@@ -65,6 +65,7 @@ func (h *Handler) Create(c *gin.Context) {
 		GameID:      body.GameID,
 		StartedOn:   body.StartedOn,
 		CompletedOn: body.CompletedOn,
+		PlayedYear:  body.PlayedYear,
 	})
 	if err != nil {
 		rejectFailedSave(c, err)
@@ -92,6 +93,7 @@ func (h *Handler) Update(c *gin.Context) {
 		GameID:      body.GameID,
 		StartedOn:   body.StartedOn,
 		CompletedOn: body.CompletedOn,
+		PlayedYear:  body.PlayedYear,
 	})
 	if err != nil {
 		rejectFailedSave(c, err)
