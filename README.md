@@ -171,10 +171,41 @@ Steps 2 to 4 are finished. Step 1 still needs its check from a phone, and step 5
 | Reviews | Each belongs to one user and one game, not to a playthrough, so a replay doesn't need another | Who can read them, whether they have a rating, and how they look |
 | Screens for admins | The API already lets a `game-admin` add, change and delete shared games. The app has no screens for it | How they look |
 | Merging duplicate games | A game added by hand can also exist as an IGDB game | How to pick which to keep, and move its playthroughs |
+| Security review | See the [plan](#security-review) | |
 | Phone check | Log in and use the app from a phone on the WiFi, including the Back button on iOS | |
 | AWS, and automated builds | See [Moving to AWS](#moving-to-aws) | |
 
 Keycloak's configuration is kept in the repository so it can be rebuilt from scratch. Passwords and other secrets are not.
+
+## Security review
+
+Do the whole review once sharing and reviews are built, because both change who can see what. Do it again for the AWS setup before anything is reachable from the internet. Parts 1, 2 and 5 are also worth doing now if the app is open to the WiFi.
+
+It should answer one question: what could each of these people do that they shouldn't?
+
+- Someone on the WiFi with no account
+- Someone with an account, acting on another person's data or on the shared games
+- Someone holding a stolen access token, or running a script in another person's browser
+- Anyone reading this repository, which is public
+
+| Part | Look at | Passes when |
+|---|---|---|
+| 1. Authorisation | Every route in `router.go`: its group, scope and role. Every query that touches a person's data. Sharing: adding, using and removing a share, and what a viewer can reach through it | Each route has a test for no token, a missing scope and a different user, and a removed share stops working at once |
+| 2. Login and tokens | The checks in `backend/internal/auth`. In `keycloak/realm.json`: redirect addresses, PKCE, token lifetimes, password rules, protection against guessing. How the app renews and drops tokens, and what logging out ends | Each token check has a test that fails without it, and each Keycloak setting has a known reason |
+| 3. Input and limits | Validation, body size and the request limits, including the cost of requests with bad tokens, which are refused before the limit for each user applies. What error messages reveal | Bad input gets a 4xx with no internal detail, and one person can't slow the app for the rest |
+| 4. Browser | The Content Security Policy and other headers, on the app and on Keycloak's pages. Whether a strict HTTPS header (HSTS) suits a local certificate. Review text, which is the first free text one person writes and another reads | Review text can't run as code, and each missing header has a reason |
+| 5. Network and containers | What answers on the PC's WiFi address, from another device. Which `/auth` paths Caddy lets through. Container users, permissions and networks. Where the CA's private key is | Only ports 80 and 443 answer, and the admin console and database don't |
+| 6. Secrets and logs | The whole Git history, not only the current files. What is in `logs` and `backups`, and who can open them | No secrets or personal details are in Git, and no tokens are in the logs |
+| 7. Dependencies | Known vulnerabilities in Go modules, npm packages and container images, and how updates will be noticed | Nothing known and reachable is left without a fix or a reason |
+
+### How to run it
+
+1. List the routes, data and people first, and compare them with the [authorisation rules](#authorisation-what-are-you-allowed-to-do). A gap in the rules matters more than a bug in one route.
+2. Run the scanners: `govulncheck` for Go, `npm audit` for the front end, `gitleaks` for the Git history and `trivy` for the images. They find known problems only, so they don't replace reading the code. `trivy` needs Docker, so it runs from Windows.
+3. Read the code and settings for each part, and try each attack against this setup only. Use two ordinary test accounts and one admin, and take a [backup](#backing-up-the-games) first.
+4. For each problem, note who could use it, what they would gain, and how to repeat it. Fix the ones that expose or change someone's data first.
+5. Give each fix a test that fails without it.
+6. Keep unfixed problems out of this public repository. Once they are fixed, update the rules or decisions here if any changed.
 
 ## Development environment
 
