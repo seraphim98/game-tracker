@@ -21,6 +21,16 @@ services:
         condition: service_completed_successfully
       backend:
         condition: service_started
+      frontend:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [edge]
 
   backend:
     build: ./backend

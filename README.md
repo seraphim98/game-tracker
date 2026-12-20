@@ -2,7 +2,7 @@
 
 A web app for recording the games I've played, with when I started and finished each one. It replaces a list kept in a note.
 
-**Status: step 3 of 5 is finished.** HTTPS, Keycloak login and the devcontainer work on this PC, though logging in from a phone is still to be checked. The API runs behind Caddy and checks tokens and stores each person's playthroughs privately, using a list of games shared by everyone. The front end isn't built.
+**Status: step 4 of 5 is finished.** HTTPS, Keycloak login and the devcontainer work on this PC, though logging in from a phone is still to be checked. The API runs behind Caddy and checks tokens and stores each person's playthroughs privately, using a list of games shared by everyone. The React app is in use, and the old note has been moved into it.
 
 ## Goals
 
@@ -64,7 +64,7 @@ sequenceDiagram
 
 - The front end uses an established OIDC library, not hand-written login code.
 - Keycloak rejects logins that don't use PKCE.
-- Tokens are held in memory only, never in `localStorage`. Reloading the page gets new ones through the existing Keycloak session.
+- Tokens are held in memory only, never in `localStorage`. Reloading the page gets new ones through the existing Keycloak session. The code is in `frontend/src/auth`.
 - Access tokens are short-lived.
 
 On every request, the API checks the access token's signature (against Keycloak's public keys), issuer, audience and expiry. It does not accept ID tokens. The code is in `backend/internal/auth`.
@@ -127,6 +127,7 @@ Game data never refers to a Keycloak ID. Changing identity server means relinkin
 | `game_id` | A game with playthroughs can't be deleted |
 | `started_on` | Optional date |
 | `completed_on` | Optional date; can't be before `started_on` |
+| `played_year` | Optional; used instead of the dates when only the year is known, and shown as completed |
 
 **`list_shares`**: gives one user read-only access to another's whole list.
 
@@ -167,9 +168,9 @@ Run these from Windows, in the project folder.
 4. Trust it on this PC: `certutil -user -addstore Root certs\game-tracker-root.crt`
 5. Create a user at <http://localhost:8081/auth/admin>. Log in as `admin` with `KEYCLOAK_ADMIN_PASSWORD` from `.env`, switch to the `game-tracker` realm, and add the user and their password there. To let them manage the shared games, assign the `game-admin` role under **Role mapping**.
 
-To develop, run **Dev Containers: Reopen in Container** in VS Code. Run the API's tests there, from `backend`, with `go test ./...`. They use their own Postgres, `test-db`, which is separate from the real one and is kept in memory.
+To develop, run **Dev Containers: Reopen in Container** in VS Code. Run the API's tests there, from `backend`, with `go test ./...`. They use their own Postgres, `test-db`, which is separate from the real one and is kept in memory. Run the front end's from `frontend`, with `npm ci` the first time and then `npm test`.
 
-After changing the API or the Caddyfile, run `docker compose up -d --build --wait` and then `docker compose restart proxy` from Windows.
+After changing the API, the front end or `proxy/Caddyfile`, run `docker compose up -d --build --wait` and then `docker compose restart proxy` from Windows.
 
 `keycloak/realm.json` holds Keycloak's settings. The `keycloak-config` container applies it on every `docker compose up`, so change the file, not the admin console: settings the file covers are put back. Users, and who has which role, aren't in the file and are managed in the console.
 

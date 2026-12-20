@@ -35,6 +35,11 @@ In the devcontainer, from `backend`:
 - Test: `go test ./...`
 - Check: `go vet ./...` and `gofmt -l .`
 
+From `frontend`:
+
+- Test: `npm test`
+- Check: `npm run check`
+
 Docker isn't available in the devcontainer. Ask me to run these from Windows, in the project folder:
 
 - Apply changes: `docker compose up -d --build --wait`
