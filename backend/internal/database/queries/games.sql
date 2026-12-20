@@ -28,7 +28,18 @@ SELECT * FROM games
 WHERE igdb_id = sqlc.arg(igdb_id)::bigint;
 
 -- name: AddIGDBGame :one
-INSERT INTO games (igdb_id, name, series, publisher, release_year, cover_url)
-VALUES (sqlc.arg(igdb_id)::bigint, $1, $2, $3, $4, $5)
+INSERT INTO games (igdb_id, name, series, publisher, release_year, cover_url, genres)
+VALUES (sqlc.arg(igdb_id)::bigint, $1, $2, $3, $4, $5, $6)
 ON CONFLICT (igdb_id) DO UPDATE SET igdb_id = excluded.igdb_id
 RETURNING *;
+
+-- name: ListIGDBIDsWithoutGenres :many
+SELECT igdb_id::bigint FROM games
+WHERE igdb_id IS NOT NULL AND genres IS NULL
+ORDER BY igdb_id
+LIMIT $1;
+
+-- name: SetGenres :exec
+UPDATE games
+SET genres = $1
+WHERE igdb_id = sqlc.arg(igdb_id)::bigint;

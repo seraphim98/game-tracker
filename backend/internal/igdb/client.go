@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -15,13 +16,16 @@ import (
 	"golang.org/x/time/rate"
 )
 
+// MostGamesAtOnce is the most games IGDB returns for one request.
+const MostGamesAtOnce = 500
+
 const (
 	requestsPerSecond = 4
 	openRequests      = 4
 	longestWait       = 3 * time.Second
 	requestTimeout    = 5 * time.Second
 
-	fields = "fields name, first_release_date, cover.image_id, franchises.name, collections.name, " +
+	fields = "fields name, first_release_date, cover.image_id, franchises.name, collections.name, genres.name, " +
 		"involved_companies.publisher, involved_companies.company.name;"
 	withoutEditionsModsForksOrUpdates = "where version_parent = null & game_type != (5, 12, 14);"
 )
@@ -75,6 +79,15 @@ func (c *Client) Game(ctx context.Context, id int64) (Game, error) {
 	}
 
 	return found[0], nil
+}
+
+func (c *Client) Games(ctx context.Context, ids []int64) ([]Game, error) {
+	list := make([]string, 0, len(ids))
+	for _, id := range ids {
+		list = append(list, strconv.FormatInt(id, 10))
+	}
+
+	return c.games(ctx, fmt.Sprintf("%s where id = (%s); limit %d;", fields, strings.Join(list, ","), MostGamesAtOnce))
 }
 
 func (c *Client) games(ctx context.Context, query string) ([]Game, error) {

@@ -117,6 +117,7 @@ Game data never refers to a Keycloak ID. Changing identity server means relinkin
 | `name` | Required; not unique, as different games can share a name |
 | `series`, `publisher` | Optional, for grouping |
 | `igdb_id` | Unique; empty for games an admin added by hand |
+| `genres` | A list from IGDB; empty until IGDB has been asked, which happens when the API starts |
 | `release_year`, `cover_url` | Optional, copied from IGDB |
 
 **`playthroughs`**: one person playing one game. A replay is another row.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"slices"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -27,8 +27,9 @@ func TestSearchReadsEveryDetail(t *testing.T) {
 		Publisher:   "Microsoft Game Studios",
 		ReleaseYear: 2001,
 		CoverURL:    "https://images.igdb.com/igdb/image/upload/t_cover_big/co2r2r.jpg",
+		Genres:      []string{"Shooter", "Adventure"},
 	}}
-	if err != nil || !slices.Equal(found, want) {
+	if err != nil || !reflect.DeepEqual(found, want) {
 		t.Errorf("got %+v, error %v", found, err)
 	}
 }
@@ -39,7 +40,7 @@ func TestMissingDetailsAreEmpty(t *testing.T) {
 
 	found, err := igdb.NewClient(server.Config).Game(t.Context(), 1)
 
-	if want := (igdb.Game{ID: 1, Name: "Homebrew", Series: "Only a collection"}); err != nil || found != want {
+	if want := (igdb.Game{ID: 1, Name: "Homebrew", Series: "Only a collection", Genres: []string{}}); err != nil || !reflect.DeepEqual(found, want) {
 		t.Errorf("got %+v, error %v", found, err)
 	}
 }

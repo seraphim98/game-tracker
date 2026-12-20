@@ -57,7 +57,7 @@ func (q *Queries) DeletePlaythrough(ctx context.Context, arg DeletePlaythroughPa
 }
 
 const getPlaythrough = `-- name: GetPlaythrough :one
-SELECT playthroughs.id, playthroughs.user_id, playthroughs.started_on, playthroughs.completed_on, playthroughs.game_id, playthroughs.played_year, games.id, games.name, games.series, games.publisher, games.igdb_id, games.release_year, games.cover_url
+SELECT playthroughs.id, playthroughs.user_id, playthroughs.started_on, playthroughs.completed_on, playthroughs.game_id, playthroughs.played_year, games.id, games.name, games.series, games.publisher, games.igdb_id, games.release_year, games.cover_url, games.genres
 FROM playthroughs
 JOIN games ON games.id = playthroughs.game_id
 WHERE playthroughs.id = $1 AND playthroughs.user_id = $2
@@ -90,12 +90,13 @@ func (q *Queries) GetPlaythrough(ctx context.Context, arg GetPlaythroughParams) 
 		&i.Game.IgdbID,
 		&i.Game.ReleaseYear,
 		&i.Game.CoverUrl,
+		&i.Game.Genres,
 	)
 	return i, err
 }
 
 const listPlaythroughs = `-- name: ListPlaythroughs :many
-SELECT playthroughs.id, playthroughs.user_id, playthroughs.started_on, playthroughs.completed_on, playthroughs.game_id, playthroughs.played_year, games.id, games.name, games.series, games.publisher, games.igdb_id, games.release_year, games.cover_url
+SELECT playthroughs.id, playthroughs.user_id, playthroughs.started_on, playthroughs.completed_on, playthroughs.game_id, playthroughs.played_year, games.id, games.name, games.series, games.publisher, games.igdb_id, games.release_year, games.cover_url, games.genres
 FROM playthroughs
 JOIN games ON games.id = playthroughs.game_id
 WHERE playthroughs.user_id = $1
@@ -131,6 +132,7 @@ func (q *Queries) ListPlaythroughs(ctx context.Context, userID pgtype.UUID) ([]L
 			&i.Game.IgdbID,
 			&i.Game.ReleaseYear,
 			&i.Game.CoverUrl,
+			&i.Game.Genres,
 		); err != nil {
 			return nil, err
 		}

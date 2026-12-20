@@ -6,6 +6,6 @@ Looks up games in [IGDB](https://api-docs.igdb.com/), which Twitch runs.
 - **Limit:** IGDB allows 4 requests a second, so every user shares one queue. A request that would wait more than 3 seconds fails with `ErrBusy`.
 - **Left out of searches:** special editions, mods, forks and updates.
 
-The series is the game's first franchise, or its first collection if it has none. The publisher is the first one listed.
+The series is the game's first franchise, or its first collection if it has none. The publisher is the first one listed. All genres are kept.
 
 `igdbtest` is a pretend IGDB for tests.

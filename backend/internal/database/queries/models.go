@@ -16,6 +16,7 @@ type Game struct {
 	IgdbID      pgtype.Int8
 	ReleaseYear pgtype.Int4
 	CoverUrl    pgtype.Text
+	Genres      []string
 }
 
 type Playthrough struct {

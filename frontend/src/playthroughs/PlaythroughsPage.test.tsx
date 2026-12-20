@@ -41,6 +41,7 @@ describe('PlaythroughsPage', () => {
     const details = await screen.findByRole('dialog', { name: 'Game details' });
     expect(details).toHaveTextContent('Released: 2018');
     expect(details).toHaveTextContent('Publisher: Maddy Makes Games');
+    expect(details).toHaveTextContent('Genres: Platform, Indie');
     expect(details).not.toHaveTextContent('Series');
     expect(screen.queryByLabelText('Completed')).not.toBeInTheDocument();
 

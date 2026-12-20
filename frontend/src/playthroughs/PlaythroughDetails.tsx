@@ -17,7 +17,8 @@ export function PlaythroughDetails({ playthrough, onEdit }: PlaythroughDetailsPr
     { label: 'Released', value: game.releaseYear },
     { label: 'Series', value: game.series },
     { label: 'Publisher', value: game.publisher },
-  ].filter(({ value }) => value !== null);
+    { label: 'Genres', value: game.genres.join(', ') },
+  ].filter(({ value }) => value !== null && value !== '');
 
   return (
     <Group align="flex-start" wrap="nowrap" gap="lg">

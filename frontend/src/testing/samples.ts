@@ -10,6 +10,7 @@ export const celeste: Game = {
   publisher: 'Maddy Makes Games',
   releaseYear: 2018,
   coverUrl: 'https://images.igdb.com/celeste.jpg',
+  genres: ['Platform', 'Indie'],
 };
 
 export const halo: CatalogueGame = {
@@ -19,6 +20,7 @@ export const halo: CatalogueGame = {
   publisher: 'Microsoft Game Studios',
   releaseYear: 2001,
   coverUrl: '',
+  genres: ['Shooter'],
 };
 
 /** A playthrough with no dates, of a game with this name. */

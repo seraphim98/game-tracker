@@ -6,4 +6,5 @@ export interface CatalogueGame {
   publisher: string;
   releaseYear: number;
   coverUrl: string;
+  genres: string[];
 }
