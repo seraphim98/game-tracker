@@ -25,13 +25,14 @@ func call(router http.Handler, method, path, token string) *httptest.ResponseRec
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
+
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 	return w
 }
 
 func TestHealth(t *testing.T) {
-	router := NewRouter(slog.New(slog.DiscardHandler), authtest.StartIdentityServer(t).Verifier(t), queries.New(nil))
+	router := NewRouter(slog.New(slog.DiscardHandler), authtest.StartIdentityServer(t).Verifier(t), queries.New(nil), nil)
 
 	w := call(router, http.MethodGet, "/api/health", "")
 
@@ -42,7 +43,7 @@ func TestHealth(t *testing.T) {
 
 func TestMeDescribesTheCaller(t *testing.T) {
 	server := authtest.StartIdentityServer(t)
-	router := NewRouter(slog.New(slog.DiscardHandler), server.Verifier(t), queries.New(nil))
+	router := NewRouter(slog.New(slog.DiscardHandler), server.Verifier(t), queries.New(nil), nil)
 
 	for _, subject := range []string{"user-1", "user-2"} {
 		w := call(router, http.MethodGet, "/api/me", server.AccessToken(t, subject))
@@ -56,7 +57,7 @@ func TestMeDescribesTheCaller(t *testing.T) {
 
 func TestOnlyListedRoutesArePublic(t *testing.T) {
 	publicRoutes := map[string]bool{"GET /api/health": true}
-	router := NewRouter(slog.New(slog.DiscardHandler), authtest.StartIdentityServer(t).Verifier(t), queries.New(nil))
+	router := NewRouter(slog.New(slog.DiscardHandler), authtest.StartIdentityServer(t).Verifier(t), queries.New(nil), nil)
 
 	for _, route := range router.Routes() {
 		name := route.Method + " " + route.Path
@@ -70,7 +71,7 @@ func TestOnlyListedRoutesArePublic(t *testing.T) {
 func TestAccessTokensAreNeverLogged(t *testing.T) {
 	server := authtest.StartIdentityServer(t)
 	var logs bytes.Buffer
-	router := NewRouter(slog.New(slog.NewJSONHandler(&logs, nil)), server.Verifier(t), queries.New(nil))
+	router := NewRouter(slog.New(slog.NewJSONHandler(&logs, nil)), server.Verifier(t), queries.New(nil), nil)
 	token := server.AccessToken(t, "user-1")
 
 	call(router, http.MethodGet, "/api/me", token)
@@ -79,6 +80,7 @@ func TestAccessTokensAreNeverLogged(t *testing.T) {
 	if got := strings.Count(logs.String(), "\n"); got != 2 {
 		t.Fatalf("got %d log lines, want 2: %s", got, &logs)
 	}
+
 	for _, part := range strings.Split(token, ".") {
 		if strings.Contains(logs.String(), part) {
 			t.Errorf("part of the token was logged: %s", &logs)
@@ -93,7 +95,7 @@ func TestRejectionReasonsAreLogged(t *testing.T) {
 		"nonsense": "access token rejected: oidc: malformed jwt",
 	} {
 		var logs bytes.Buffer
-		router := NewRouter(slog.New(slog.NewJSONHandler(&logs, nil)), server.Verifier(t), queries.New(nil))
+		router := NewRouter(slog.New(slog.NewJSONHandler(&logs, nil)), server.Verifier(t), queries.New(nil), nil)
 
 		call(router, http.MethodGet, "/api/me", token)
 
@@ -105,18 +107,20 @@ func TestRejectionReasonsAreLogged(t *testing.T) {
 
 func TestDataRoutesNeedTheRightScope(t *testing.T) {
 	server := authtest.StartIdentityServer(t)
-	router := NewRouter(slog.New(slog.DiscardHandler), server.Verifier(t), queries.New(nil))
+	router := NewRouter(slog.New(slog.DiscardHandler), server.Verifier(t), queries.New(nil), nil)
 	checked := 0
 
 	for _, route := range router.Routes() {
 		if route.Path == "/api/health" || route.Path == "/api/me" {
 			continue
 		}
+
 		checked++
 		wrongScope := "openid games:write"
 		if route.Method != http.MethodGet {
 			wrongScope = "openid games:read"
 		}
+
 		claims := server.Claims("user-1")
 		claims["scope"] = wrongScope
 		claims["roles"] = []string{"game-admin"}
@@ -125,7 +129,8 @@ func TestDataRoutesNeedTheRightScope(t *testing.T) {
 			t.Errorf("%s %s with %q: got %d, want 403", route.Method, route.Path, wrongScope, w.Code)
 		}
 	}
-	if checked != 10 {
-		t.Errorf("checked %d routes, want 10", checked)
+
+	if checked != 12 {
+		t.Errorf("checked %d routes, want 12", checked)
 	}
 }

@@ -1,4 +1,4 @@
-// Package apitest runs the whole API against a pretend identity server and an empty database.
+// Package apitest runs the whole API against a pretend identity server, a pretend IGDB and an empty database.
 package apitest
 
 import (
@@ -17,11 +17,14 @@ import (
 	"game-tracker/backend/internal/auth/authtest"
 	"game-tracker/backend/internal/database/databasetest"
 	"game-tracker/backend/internal/database/queries"
+	"game-tracker/backend/internal/igdb"
+	"game-tracker/backend/internal/igdb/igdbtest"
 )
 
 type API struct {
 	Database *pgxpool.Pool
 	Logs     *bytes.Buffer
+	IGDB     *igdbtest.Server
 	identity *authtest.IdentityServer
 	router   http.Handler
 }
@@ -32,12 +35,14 @@ func Start(t *testing.T) *API {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	identity, pool, logs := authtest.StartIdentityServer(t), databasetest.Start(t), &bytes.Buffer{}
+	igdbServer := igdbtest.Start(t)
 	logger := slog.New(slog.NewJSONHandler(logs, nil))
 	return &API{
 		Database: pool,
 		Logs:     logs,
+		IGDB:     igdbServer,
 		identity: identity,
-		router:   api.NewRouter(logger, identity.Verifier(t), queries.New(pool)),
+		router:   api.NewRouter(logger, identity.Verifier(t), queries.New(pool), igdb.NewClient(igdbServer.Config)),
 	}
 }
 
@@ -64,6 +69,7 @@ func AddGame(t *testing.T, admin Client, name string) (id string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	return Decode[struct{ ID string }](t, admin(http.MethodPost, "/api/games", string(body)), http.StatusCreated).ID
 }
 
@@ -73,8 +79,10 @@ func Decode[T any](t *testing.T, w *httptest.ResponseRecorder, wantStatus int) T
 	if w.Code != wantStatus {
 		t.Fatalf("got %d %s, want %d", w.Code, w.Body, wantStatus)
 	}
+
 	if err := json.Unmarshal(w.Body.Bytes(), &value); err != nil {
 		t.Fatal(err)
 	}
+
 	return value
 }

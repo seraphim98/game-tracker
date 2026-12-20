@@ -12,6 +12,7 @@ import (
 	"game-tracker/backend/internal/auth"
 	"game-tracker/backend/internal/database"
 	"game-tracker/backend/internal/database/queries"
+	"game-tracker/backend/internal/igdb"
 	"game-tracker/backend/internal/logging"
 )
 
@@ -33,6 +34,11 @@ func run() error {
 		return err
 	}
 
+	igdbConfig, err := igdb.LoadConfig(os.Getenv)
+	if err != nil {
+		return err
+	}
+
 	logger, err := logging.New(os.Stdout, os.Getenv("LOG_FILE"))
 	if err != nil {
 		return err
@@ -44,6 +50,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+
 	defer pool.Close()
 
 	listener, err := net.Listen("tcp", address)
@@ -53,5 +60,5 @@ func run() error {
 
 	slog.Info("api listening", "address", address, "issuer", cfg.Issuer)
 	verifier := auth.NewVerifier(context.Background(), cfg)
-	return serve(untilStopped, listener, newServer(api.NewRouter(logger, verifier, queries.New(pool))))
+	return serve(untilStopped, listener, newServer(api.NewRouter(logger, verifier, queries.New(pool), igdb.NewClient(igdbConfig))))
 }
