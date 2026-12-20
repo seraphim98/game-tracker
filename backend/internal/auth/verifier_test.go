@@ -21,7 +21,7 @@ import (
 func TestVerifyAcceptsAccessToken(t *testing.T) {
 	server := authtest.StartIdentityServer(t)
 
-	got, err := server.Verifier(t).Verify(t.Context(), server.AccessToken(t, "user-1"))
+	got, err := server.Verifier(t).Verify(t.Context(), server.AccessToken(t, "user-1", "game-admin"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,6 +30,7 @@ func TestVerifyAcceptsAccessToken(t *testing.T) {
 		Issuer:  server.Config.Issuer,
 		Subject: "user-1",
 		Scopes:  []string{"openid", "games:read", "games:write"},
+		Roles:   []string{"game-admin"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)

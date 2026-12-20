@@ -7,20 +7,41 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"game-tracker/backend/internal/auth"
+	"game-tracker/backend/internal/database/queries"
+	"game-tracker/backend/internal/games"
 	"game-tracker/backend/internal/logging"
+	"game-tracker/backend/internal/playthroughs"
 )
 
-func NewRouter(logger *slog.Logger, v *auth.Verifier) *gin.Engine {
-	r := gin.New()
-	r.Use(logging.Requests(logger), logging.Panics())
+func NewRouter(logger *slog.Logger, verifier *auth.Verifier, database *queries.Queries) *gin.Engine {
+	router := gin.New()
+	router.Use(logging.Requests(logger), logging.Panics(), limitBody)
 
-	public := r.Group("/api")
+	public := router.Group("/api")
 	public.GET("/health", health)
 
-	private := r.Group("/api", auth.RequireUser(v))
+	private := router.Group("/api", auth.RequireUser(verifier))
 	private.GET("/me", me)
 
-	return r
+	canRead := auth.RequireScope("games:read")
+	canWrite := auth.RequireScope("games:write")
+	isAdmin := auth.RequireRole("game-admin")
+
+	gamesHandler := games.NewHandler(database)
+	private.GET("/games", canRead, gamesHandler.Search)
+	private.GET("/games/:id", canRead, gamesHandler.Get)
+	private.POST("/games", canWrite, isAdmin, gamesHandler.Create)
+	private.PUT("/games/:id", canWrite, isAdmin, gamesHandler.Update)
+	private.DELETE("/games/:id", canWrite, isAdmin, gamesHandler.Delete)
+
+	playthroughsHandler := playthroughs.NewHandler(database)
+	private.GET("/playthroughs", canRead, playthroughsHandler.List)
+	private.GET("/playthroughs/:id", canRead, playthroughsHandler.Get)
+	private.POST("/playthroughs", canWrite, playthroughsHandler.Create)
+	private.PUT("/playthroughs/:id", canWrite, playthroughsHandler.Update)
+	private.DELETE("/playthroughs/:id", canWrite, playthroughsHandler.Delete)
+
+	return router
 }
 
 func health(c *gin.Context) {

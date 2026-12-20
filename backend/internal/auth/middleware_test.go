@@ -19,8 +19,8 @@ func TestMain(m *testing.M) {
 func TestRequireUser(t *testing.T) {
 	server := authtest.StartIdentityServer(t)
 	token := server.AccessToken(t, "user-1")
-	r := gin.New()
-	r.GET("/", auth.RequireUser(server.Verifier(t)), func(c *gin.Context) {
+	router := gin.New()
+	router.GET("/", auth.RequireUser(server.Verifier(t)), func(c *gin.Context) {
 		c.String(http.StatusOK, auth.CurrentUser(c).Subject)
 	})
 
@@ -46,7 +46,7 @@ func TestRequireUser(t *testing.T) {
 			req.Header.Set("Authorization", test.authorization)
 			w := httptest.NewRecorder()
 
-			r.ServeHTTP(w, req)
+			router.ServeHTTP(w, req)
 
 			if w.Code != test.status || w.Body.String() != test.body {
 				t.Errorf("got %d %s, want %d %s", w.Code, w.Body, test.status, test.body)

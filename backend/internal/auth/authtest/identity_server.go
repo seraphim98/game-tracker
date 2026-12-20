@@ -55,9 +55,11 @@ func (s *IdentityServer) Claims(subject string) map[string]any {
 	}
 }
 
-func (s *IdentityServer) AccessToken(t *testing.T, subject string) string {
+func (s *IdentityServer) AccessToken(t *testing.T, subject string, roles ...string) string {
 	t.Helper()
-	return Sign(t, jose.RS256, s.Key, s.Claims(subject))
+	claims := s.Claims(subject)
+	claims["roles"] = roles
+	return Sign(t, jose.RS256, s.Key, claims)
 }
 
 func NewKey(t *testing.T) *rsa.PrivateKey {

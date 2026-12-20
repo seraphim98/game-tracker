@@ -17,8 +17,8 @@ services:
       - caddy-data:/data
     networks: [edge]
     depends_on:
-      keycloak:
-        condition: service_healthy
+      keycloak-config:
+        condition: service_completed_successfully
       backend:
         condition: service_started
 
@@ -32,6 +32,10 @@ services:
       OIDC_KEYS_URL: http://keycloak:8080/auth/realms/game-tracker/protocol/openid-connect/certs
       OIDC_AUDIENCE: game-tracker-api
       LOG_FILE: /logs/api.log
+      PGHOST: db
+      PGDATABASE: games
+      PGUSER: games
+      PGPASSWORD: ${GAMES_DB_PASSWORD:?set it in .env}
     volumes:
       # Kept on the PC, because Docker deletes a container's own logs when it is replaced.
       - ./logs:/logs
@@ -40,12 +44,15 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    networks: [edge]
+    networks: [edge, data]
+    depends_on:
+      db:
+        condition: service_healthy
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.3
     restart: unless-stopped
-    command: ["start", "--import-realm"]
+    command: ["start"]
     # Java sizes itself from the memory it can see, which is all of Docker's without a limit.
     mem_limit: 1536m
     environment:
@@ -67,8 +74,6 @@ services:
     ports:
       # Admin console, from this PC only: http://localhost:8081/auth/admin
       - "127.0.0.1:8081:8080"
-    volumes:
-      - ./keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
     networks: [edge, data]
     depends_on:
       db:
@@ -87,6 +92,26 @@ services:
       timeout: 5s
       retries: 12
       start_period: 120s
+
+  # Makes Keycloak match realm.json each time the app is started, then exits.
+  keycloak-config:
+    image: adorsys/keycloak-config-cli:6.6.0-26.8.1
+    environment:
+      APP_HOST: ${APP_HOST:?set it in .env}
+      KEYCLOAK_URL: http://keycloak:8080/auth
+      KEYCLOAK_USER: admin
+      KEYCLOAK_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set it in .env}
+      IMPORT_VARSUBSTITUTION_ENABLED: "true"
+      # Without this, an unchanged file is skipped, so changes made in the console would stay.
+      IMPORT_CACHE_ENABLED: "false"
+    volumes:
+      - ./keycloak/realm.json:/config/realm.json:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [edge]
+    depends_on:
+      keycloak:
+        condition: service_healthy
 
   db:
     image: postgres:18.7-alpine
