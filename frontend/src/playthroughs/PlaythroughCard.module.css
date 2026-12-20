@@ -10,3 +10,10 @@
   transform: translateY(-3px);
   box-shadow: var(--mantine-shadow-md);
 }
+
+.playing {
+  position: absolute;
+  top: var(--mantine-spacing-xs);
+  right: var(--mantine-spacing-xs);
+  box-shadow: var(--mantine-shadow-sm);
+}

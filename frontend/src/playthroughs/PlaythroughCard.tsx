@@ -1,9 +1,9 @@
-import { Card, Stack, Text } from '@mantine/core';
+import { Badge, Card, Stack, Text } from '@mantine/core';
 
 import type { Playthrough } from '../api/Playthrough';
 import { CoverArt } from '../games/CoverArt';
 import classes from './PlaythroughCard.module.css';
-import { StatusBadge } from './StatusBadge';
+import { playthroughStatus } from './playthroughStatus';
 import { WhenPlayed } from './WhenPlayed';
 
 interface PlaythroughCardProps {
@@ -24,14 +24,18 @@ export function PlaythroughCard({ playthrough, onOpen }: PlaythroughCardProps) {
       className={classes.card}
       onClick={onOpen}
     >
-      <Card.Section>
+      <Card.Section pos="relative">
         <CoverArt name={game.name} url={game.coverUrl} />
+        {playthroughStatus(playthrough) === 'Playing' && (
+          <Badge color="blue" className={classes.playing}>
+            Playing
+          </Badge>
+        )}
       </Card.Section>
       <Stack gap={4} mt="sm">
         <Text fw={600} lineClamp={2}>
           {game.name}
         </Text>
-        <StatusBadge playthrough={playthrough} />
         <WhenPlayed playthrough={playthrough} size="xs" />
       </Stack>
     </Card>

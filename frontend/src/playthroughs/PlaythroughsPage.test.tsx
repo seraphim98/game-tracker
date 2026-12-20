@@ -29,7 +29,6 @@ describe('PlaythroughsPage', () => {
     renderPage(api);
 
     const card = await screen.findByRole('button', { name: /Celeste/ });
-    expect(card).toHaveTextContent('Completed');
     expect(card).toHaveTextContent('Played in 2019');
   });
 

@@ -4,8 +4,9 @@ import { useState } from 'react';
 import type { Playthrough } from '../api/Playthrough';
 import { filterPlaythroughs } from './filterPlaythroughs';
 import { groupBySeries } from './groupBySeries';
+import { groupByYear } from './groupByYear';
 import { ListControls } from './ListControls';
-import { defaultListOptions } from './ListOptions';
+import { defaultListOptions, noFilters } from './ListOptions';
 import { PlaythroughGrid } from './PlaythroughGrid';
 import { playthroughYears } from './playthroughYears';
 import { sortPlaythroughs } from './sortPlaythroughs';
@@ -19,6 +20,8 @@ export function PlaythroughList({ playthroughs, onOpen }: PlaythroughListProps) 
   const [options, setOptions] = useState(defaultListOptions);
   const years = [...new Set(playthroughs.flatMap(playthroughYears))].sort().reverse();
   const visible = sortPlaythroughs(filterPlaythroughs(playthroughs, options), options.sort);
+  const groups =
+    options.groupBy === 'series' ? groupBySeries(visible, playthroughs) : groupByYear(visible, options.sort);
 
   return (
     <Stack gap="lg">
@@ -29,13 +32,15 @@ export function PlaythroughList({ playthroughs, onOpen }: PlaythroughListProps) 
       {visible.length === 0 && (
         <Group>
           <Text>Nothing matches.</Text>
-          <Button variant="light" onClick={() => setOptions(defaultListOptions)}>
+          <Button variant="light" onClick={() => setOptions({ ...options, ...noFilters })}>
             Clear filters
           </Button>
         </Group>
       )}
-      {options.groupBySeries ? (
-        groupBySeries(visible, playthroughs).map((group) => (
+      {options.groupBy === 'none' ? (
+        <PlaythroughGrid playthroughs={visible} onOpen={onOpen} />
+      ) : (
+        groups.map((group) => (
           <Stack key={group.title} component="section" aria-label={group.title} gap="sm">
             <Group gap="xs">
               <Title order={2} size="h4">
@@ -46,8 +51,6 @@ export function PlaythroughList({ playthroughs, onOpen }: PlaythroughListProps) 
             <PlaythroughGrid playthroughs={group.playthroughs} onOpen={onOpen} />
           </Stack>
         ))
-      ) : (
-        <PlaythroughGrid playthroughs={visible} onOpen={onOpen} />
       )}
     </Stack>
   );

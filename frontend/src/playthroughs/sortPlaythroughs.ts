@@ -1,4 +1,5 @@
 import type { Playthrough } from '../api/Playthrough';
+import { earliestKnownDate } from './earliestKnownDate';
 import type { SortOrder } from './ListOptions';
 
 export function sortPlaythroughs(playthroughs: Playthrough[], order: SortOrder): Playthrough[] {
@@ -7,8 +8,8 @@ export function sortPlaythroughs(playthroughs: Playthrough[], order: SortOrder):
       return compareNames(first, second);
     }
 
-    const firstWhen = whenPlayed(first);
-    const secondWhen = whenPlayed(second);
+    const firstWhen = earliestKnownDate(first);
+    const secondWhen = earliestKnownDate(second);
 
     if (firstWhen === secondWhen) {
       return compareNames(first, second);
@@ -21,10 +22,6 @@ export function sortPlaythroughs(playthroughs: Playthrough[], order: SortOrder):
     const oldestFirst = firstWhen < secondWhen ? -1 : 1;
     return order === 'oldest' ? oldestFirst : -oldestFirst;
   });
-}
-
-function whenPlayed({ startedOn, completedOn, playedYear }: Playthrough): string {
-  return startedOn ?? completedOn ?? playedYear?.toString() ?? '';
 }
 
 function compareNames(first: Playthrough, second: Playthrough): number {

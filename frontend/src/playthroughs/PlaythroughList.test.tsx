@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
 import { fakeApi } from '../testing/fakeApi';
+import { mockScreen } from '../testing/mockScreen';
 import { renderWithApi } from '../testing/renderWithApi';
 import { playthroughOf } from '../testing/samples';
 import { PlaythroughList } from './PlaythroughList';
@@ -11,7 +12,8 @@ const portal = playthroughOf('Portal', { playedYear: 2007 }, 'Portal');
 const portal2 = playthroughOf('Portal 2', { startedOn: '2011-04-19' }, 'Portal');
 const tetris = playthroughOf('Tetris', { playedYear: 1990 });
 
-function renderList() {
+function renderList(size: 'phone' | 'desktop' = 'desktop') {
+  mockScreen(size);
   const onOpen = vi.fn();
   renderWithApi(<PlaythroughList playthroughs={[portal, portal2, tetris]} onOpen={onOpen} />, fakeApi());
   return onOpen;
@@ -54,9 +56,46 @@ it('sorts', async () => {
   expect(cards()[0]).toContain('Tetris');
 });
 
+it('groups by year until told not to', async () => {
+  renderList();
+  expect(screen.getAllByRole('region').map((group) => group.getAttribute('aria-label'))).toEqual(['2011', '2007', '1990']);
+
+  await choose('Group', 'No groups');
+  expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  expect(cards()).toHaveLength(3);
+});
+
+it('keeps the order and groups when clearing filters', async () => {
+  renderList();
+  await choose('Sort', 'Oldest first');
+  await userEvent.type(screen.getByLabelText('Search my games'), 'zzz');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+  expect(cards()[0]).toContain('Tetris');
+});
+
+it('keeps filters behind a button on a phone, and shows how many are in use', async () => {
+  renderList('phone');
+  expect(screen.queryByRole('combobox', { name: 'Year' })).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Filter' }));
+  await choose('Year', '1990');
+  await userEvent.click(screen.getByRole('button', { name: 'Filter (1)' }));
+  expect(screen.queryByRole('combobox', { name: 'Year' })).not.toBeInTheDocument();
+  expect(cards()).toHaveLength(1);
+});
+
+it('only marks cards for games still being played', () => {
+  renderList();
+  const marked = cards().filter((card) => card?.includes('Playing'));
+
+  expect(marked).toEqual([expect.stringContaining('Portal 2')]);
+  expect(cards().filter((card) => card?.includes('Completed'))).toEqual([]);
+});
+
 it('groups by series, and opens a card from a group', async () => {
   const onOpen = renderList();
-  await userEvent.click(screen.getByLabelText('Group by series'));
+  await choose('Group', 'Group by series');
 
   const group = screen.getByRole('region', { name: 'Portal' });
   expect(within(group).getAllByRole('button')).toHaveLength(2);

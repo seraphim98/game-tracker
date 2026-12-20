@@ -42,7 +42,7 @@ Typing searches the shared list. IGDB is only asked when Enter or the button is 
 
 The API sends the whole list, and the browser searches, sorts and groups it. Each of those is a plain function in `src/playthroughs`, applied in that order by `PlaythroughList`.
 
-A year filter matches any year the playthrough touches, so one from December to January is found under both. A series gets its own group once the list has two of its games; the rest are under "Other games".
+A year filter matches any year the playthrough touches, so one from December to January is found under both. Year headings use the year it started, or the year it finished if that is all that's known. A series gets its own group once the list has two of its games; the rest are under "Other games".
 
 ## Serving
 
