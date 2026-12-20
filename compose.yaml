@@ -32,6 +32,8 @@ services:
       OIDC_KEYS_URL: http://keycloak:8080/auth/realms/game-tracker/protocol/openid-connect/certs
       OIDC_AUDIENCE: game-tracker-api
       LOG_FILE: /logs/api.log
+      IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:?set it in .env}
+      IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:?set it in .env}
       PGHOST: db
       PGDATABASE: games
       PGUSER: games
@@ -78,6 +80,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        # Keycloak fails for a few seconds if the database is replaced while it runs.
+        restart: true
     healthcheck:
       # The image has no curl, so bash makes the request itself.
       test:

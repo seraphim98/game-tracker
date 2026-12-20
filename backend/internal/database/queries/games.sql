@@ -22,3 +22,13 @@ RETURNING *;
 -- name: DeleteGame :execrows
 DELETE FROM games
 WHERE id = $1;
+
+-- name: FindGameByIGDBID :one
+SELECT * FROM games
+WHERE igdb_id = sqlc.arg(igdb_id)::bigint;
+
+-- name: AddIGDBGame :one
+INSERT INTO games (igdb_id, name, series, publisher, release_year, cover_url)
+VALUES (sqlc.arg(igdb_id)::bigint, $1, $2, $3, $4, $5)
+ON CONFLICT (igdb_id) DO UPDATE SET igdb_id = excluded.igdb_id
+RETURNING *;

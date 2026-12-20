@@ -95,7 +95,7 @@ A scope says what the app may do for someone. A role says what that person may d
 - Deny by default: every endpoint needs a valid token unless deliberately made public.
 - Take the user's identity only from the verified token, never from the request.
 - Validate all input, even if the front end already does.
-- Limit request size and rate.
+- Limit request size and rate. Each user gets 300 requests a minute, 30 of them for looking up games.
 
 ## Data model
 
@@ -108,13 +108,15 @@ A scope says what the app may do for someone. A role says what that person may d
 
 Game data never refers to a Keycloak ID. Changing identity server means relinking users, not rewriting their games.
 
-**`games`**: one list shared by everyone, managed by admins.
+**`games`**: one list shared by everyone. Anyone can add a real game from IGDB; only admins can add others, or change them.
 
 | Column | Notes |
 |---|---|
 | `id` | |
 | `name` | Required; not unique, as different games can share a name |
 | `series`, `publisher` | Optional, for grouping |
+| `igdb_id` | Unique; empty for games an admin added by hand |
+| `release_year`, `cover_url` | Optional, copied from IGDB |
 
 **`playthroughs`**: one person playing one game. A replay is another row.
 
@@ -167,8 +169,6 @@ Run these from Windows, in the project folder.
 
 To develop, run **Dev Containers: Reopen in Container** in VS Code. Run the API's tests there, from `backend`, with `go test ./...`. They use their own Postgres, `test-db`, which is separate from the real one and is kept in memory.
 
-To call the running API as yourself, run `bash scripts/try-api.sh` in the devcontainer. It shows each request and reply, and needs a user with the `game-admin` role.
-
 After changing the API or the Caddyfile, run `docker compose up -d --build --wait` and then `docker compose restart proxy` from Windows.
 
 `keycloak/realm.json` holds Keycloak's settings. The `keycloak-config` container applies it on every `docker compose up`, so change the file, not the admin console: settings the file covers are put back. Users, and who has which role, aren't in the file and are managed in the console.
@@ -218,6 +218,8 @@ To keep this practical, the backend treats the identity server as configuration.
 
 The database must run Postgres 18 or later, because IDs are made with `uuidv7()`.
 
+The limits on requests, for each user and to IGDB, are counted in the API's memory. Lambda runs several copies, so they will need a shared count.
+
 Automated builds (CI) are also left until then. They will need a Postgres for the Go tests, with its address in `TEST_DATABASE_URL`.
 
 ## Decisions
@@ -228,6 +230,7 @@ Automated builds (CI) are also left until then. They will need a Postgres for th
 | Tokens in React's memory | Every step is visible, and it suits API Gateway's token checks | Go holds the tokens and the browser gets a secure cookie: safer against malicious scripts, but needs sessions and CSRF protection |
 | Local CA and router-provided name | Free, and nothing about the network is published | A real domain with public certificates: no setup on each device, but a yearly cost and a public record of the name |
 | keycloak-config-cli | Keycloak's settings are kept in Git and applied every time | Terraform: better suited to AWS, but needs a state file, and Cognito would need its own definitions anyway |
+| IGDB | Has names, series, publishers and covers for games on every platform, and encourages storing them | SteamGridDB: art only. SteamDB: no API |
 | Docker Compose | Enough for a few containers on one PC | Kubernetes: built for problems this project doesn't have |
 
 ## Open questions

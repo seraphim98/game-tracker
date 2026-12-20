@@ -7,20 +7,22 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"game-tracker/backend/internal/auth"
+	"game-tracker/backend/internal/catalogue"
 	"game-tracker/backend/internal/database/queries"
 	"game-tracker/backend/internal/games"
+	"game-tracker/backend/internal/igdb"
 	"game-tracker/backend/internal/logging"
 	"game-tracker/backend/internal/playthroughs"
 )
 
-func NewRouter(logger *slog.Logger, verifier *auth.Verifier, database *queries.Queries) *gin.Engine {
+func NewRouter(logger *slog.Logger, verifier *auth.Verifier, database *queries.Queries, igdbClient *igdb.Client) *gin.Engine {
 	router := gin.New()
 	router.Use(logging.Requests(logger), logging.Panics(), limitBody)
 
 	public := router.Group("/api")
 	public.GET("/health", health)
 
-	private := router.Group("/api", auth.RequireUser(verifier))
+	private := router.Group("/api", auth.RequireUser(verifier), limitEachUser(300))
 	private.GET("/me", me)
 
 	canRead := auth.RequireScope("games:read")
@@ -33,6 +35,11 @@ func NewRouter(logger *slog.Logger, verifier *auth.Verifier, database *queries.Q
 	private.POST("/games", canWrite, isAdmin, gamesHandler.Create)
 	private.PUT("/games/:id", canWrite, isAdmin, gamesHandler.Update)
 	private.DELETE("/games/:id", canWrite, isAdmin, gamesHandler.Delete)
+
+	catalogueHandler := catalogue.NewHandler(database, igdbClient)
+	catalogueLimit := limitEachUser(30)
+	private.GET("/catalogue", canRead, catalogueLimit, catalogueHandler.Search)
+	private.POST("/catalogue/:igdbId", canWrite, catalogueLimit, catalogueHandler.Add)
 
 	playthroughsHandler := playthroughs.NewHandler(database)
 	private.GET("/playthroughs", canRead, playthroughsHandler.List)

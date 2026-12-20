@@ -9,10 +9,13 @@ import (
 )
 
 type Game struct {
-	ID        pgtype.UUID
-	Name      string
-	Series    pgtype.Text
-	Publisher pgtype.Text
+	ID          pgtype.UUID
+	Name        string
+	Series      pgtype.Text
+	Publisher   pgtype.Text
+	IgdbID      pgtype.Int8
+	ReleaseYear pgtype.Int4
+	CoverUrl    pgtype.Text
 }
 
 type Playthrough struct {
