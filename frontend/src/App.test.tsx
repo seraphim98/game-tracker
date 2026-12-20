@@ -85,6 +85,15 @@ describe('App', () => {
     expect(screen.queryByText('sam')).not.toBeInTheDocument();
   });
 
+  it('links to the account page without giving it access to this one', async () => {
+    await loginManager.storeUser(someone);
+    renderApp();
+
+    const link = await screen.findByRole('link', { name: 'Account settings' });
+    expect(link).toHaveAttribute('href', 'https://games.test/auth/realms/game-tracker/account');
+    expect(link).toHaveAttribute('rel', 'noreferrer');
+  });
+
   it('logs out of the identity server too', async () => {
     await loginManager.storeUser(someone);
     const signoutRedirect = vi.spyOn(loginManager, 'signoutRedirect').mockResolvedValue();

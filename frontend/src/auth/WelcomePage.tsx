@@ -1,6 +1,8 @@
-import { Alert, Button, Center, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Center, Stack, Text } from '@mantine/core';
 import { ErrorResponse } from 'oidc-client-ts';
 import { type ErrorContext, useAuth } from 'react-oidc-context';
+
+import { Brand } from '../layout/Brand';
 
 export function WelcomePage() {
   const auth = useAuth();
@@ -8,7 +10,7 @@ export function WelcomePage() {
   return (
     <Center mih="100vh" p="md">
       <Stack align="center" maw={420}>
-        <Title>Game Tracker</Title>
+        <Brand />
         <Text c="dimmed">A record of the games you've played.</Text>
         {auth.error && !isJustLoggedOut(auth.error) && (
           <Alert color="red" title="Login didn't work">

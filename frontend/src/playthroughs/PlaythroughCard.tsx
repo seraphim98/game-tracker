@@ -1,20 +1,18 @@
-import { Badge, Card, Stack, Text } from '@mantine/core';
+import { Card, Stack, Text } from '@mantine/core';
 
 import type { Playthrough } from '../api/Playthrough';
 import { CoverArt } from '../games/CoverArt';
-import { formatDate } from './formatDate';
-import { playthroughStatus } from './playthroughStatus';
-
-const statusColours = { Completed: 'green', Playing: 'blue', 'No dates': 'gray' };
+import classes from './PlaythroughCard.module.css';
+import { StatusBadge } from './StatusBadge';
+import { WhenPlayed } from './WhenPlayed';
 
 interface PlaythroughCardProps {
   playthrough: Playthrough;
-  onEdit: (playthrough: Playthrough) => void;
+  onOpen: () => void;
 }
 
-export function PlaythroughCard({ playthrough, onEdit }: PlaythroughCardProps) {
-  const { game, startedOn, completedOn, playedYear } = playthrough;
-  const status = playthroughStatus(playthrough);
+export function PlaythroughCard({ playthrough, onOpen }: PlaythroughCardProps) {
+  const { game } = playthrough;
 
   return (
     <Card
@@ -23,9 +21,8 @@ export function PlaythroughCard({ playthrough, onEdit }: PlaythroughCardProps) {
       withBorder
       padding="sm"
       ta="left"
-      aria-label={`Edit ${game.name}`}
-      style={{ cursor: 'pointer' }}
-      onClick={() => onEdit(playthrough)}
+      className={classes.card}
+      onClick={onOpen}
     >
       <Card.Section>
         <CoverArt name={game.name} url={game.coverUrl} />
@@ -34,17 +31,8 @@ export function PlaythroughCard({ playthrough, onEdit }: PlaythroughCardProps) {
         <Text fw={600} lineClamp={2}>
           {game.name}
         </Text>
-        {game.releaseYear && (
-          <Text size="xs" c="dimmed">
-            {game.releaseYear}
-          </Text>
-        )}
-        <Badge variant="light" color={statusColours[status]}>
-          {status}
-        </Badge>
-        {playedYear && <Text size="xs">Played in {playedYear}</Text>}
-        {startedOn && <Text size="xs">Started {formatDate(startedOn)}</Text>}
-        {completedOn && <Text size="xs">Completed {formatDate(completedOn)}</Text>}
+        <StatusBadge playthrough={playthrough} />
+        <WhenPlayed playthrough={playthrough} size="xs" />
       </Stack>
     </Card>
   );

@@ -21,6 +21,18 @@ export const halo: CatalogueGame = {
   coverUrl: '',
 };
 
+/** A playthrough with no dates, of a game with this name. */
+export function playthroughOf(name: string, changes: Partial<Playthrough> = {}, series: string | null = null): Playthrough {
+  return {
+    id: `playthrough-${name}`,
+    game: { ...celeste, id: `game-${name}`, name, series },
+    startedOn: null,
+    completedOn: null,
+    playedYear: null,
+    ...changes,
+  };
+}
+
 export const completedCeleste: Playthrough = {
   id: 'playthrough-1',
   game: celeste,

@@ -1,6 +1,8 @@
 import type { Playthrough } from '../api/Playthrough';
 
-export type PlaythroughStatus = 'Completed' | 'Playing' | 'No dates';
+export const playthroughStatuses = ['Completed', 'Playing', 'No dates'] as const;
+
+export type PlaythroughStatus = (typeof playthroughStatuses)[number];
 
 export function playthroughStatus({ startedOn, completedOn, playedYear }: Playthrough): PlaythroughStatus {
   if (completedOn || playedYear) {

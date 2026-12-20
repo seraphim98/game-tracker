@@ -5,6 +5,8 @@ import { afterEach, vi } from 'vitest';
 afterEach(cleanup);
 
 // Mantine uses these, and jsdom doesn't have them.
+Element.prototype.scrollIntoView = () => {};
+
 window.matchMedia = (query) =>
   ({
     matches: false,

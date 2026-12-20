@@ -6,8 +6,9 @@ The React app. It logs people in, shows their playthroughs, and adds, edits and 
 |---|---|
 | `src/auth` | Logging in and out, and keeping the access token current |
 | `src/api` | `ApiClient`, which makes every request, and the types it sends and receives |
+| `src/layout` | The header, side menu and profile |
 | `src/games` | Finding and picking a game |
-| `src/playthroughs` | The list, its cards, and the form |
+| `src/playthroughs` | The list, its search and grouping, and the details and form |
 | `src/testing` | Sample data and a pretend API for tests |
 
 `src/config.ts` names the identity server, the app's ID there, and the scopes it asks for.
@@ -31,6 +32,12 @@ Access tokens last 5 minutes and are renewed a minute before they expire. Each r
 ## Picking a game
 
 Typing searches the shared list. IGDB is only asked when Enter or the button is pressed, because those requests are limited to 30 a minute. An IGDB game joins the shared list when the playthrough is saved, not when it is picked.
+
+## The list
+
+The API sends the whole list, and the browser searches, sorts and groups it. Each of those is a plain function in `src/playthroughs`, applied in that order by `PlaythroughList`.
+
+A year filter matches any year the playthrough touches, so one from December to January is found under both. A series gets its own group once the list has two of its games; the rest are under "Other games".
 
 ## Serving
 

@@ -8,19 +8,23 @@ import { ApiContext } from './api/ApiContext';
 import { createQueryClient } from './api/createQueryClient';
 import { LoginGate } from './auth/LoginGate';
 import type { LoginManager } from './auth/LoginManager';
+import { AppLayout } from './layout/AppLayout';
 import { PlaythroughsPage } from './playthroughs/PlaythroughsPage';
+import { theme } from './theme';
 
 export function App({ loginManager }: { loginManager: LoginManager }) {
   const [queryClient] = useState(createQueryClient);
   const [api] = useState(() => new ApiClient(() => loginManager.getAccessToken()));
 
   return (
-    <MantineProvider defaultColorScheme="auto">
+    <MantineProvider theme={theme} defaultColorScheme="auto">
       <AuthProvider userManager={loginManager}>
         <QueryClientProvider client={queryClient}>
           <ApiContext value={api}>
             <LoginGate>
-              <PlaythroughsPage />
+              <AppLayout>
+                <PlaythroughsPage />
+              </AppLayout>
             </LoginGate>
           </ApiContext>
         </QueryClientProvider>
